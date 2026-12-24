@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { useEffect, useLayoutEffect, useState } from 'react';
+import { Outlet, useLocation, useNavigate, useNavigationType } from 'react-router-dom';
 import Header from './components/Header.jsx';
 import BottomNav from './components/BottomNav.jsx';
 import Footer from './components/Footer.jsx';
@@ -9,16 +9,26 @@ import QuickOrder from './components/shop/QuickOrder.jsx';
 import { useProducts } from './db.js';
 import { useCart } from './state/cart.jsx';
 
-/* Переход по ссылке «/#раздел» прокручивает к разделу, обычный переход — наверх. */
+/* Переход по ссылке «/#раздел» прокручивает к разделу, обычный переход — наверх,
+   а «назад» возвращает туда, где покупатель был. */
+const positions = new Map();
 function useScrollToHash() {
   const { pathname, hash, key } = useLocation();
+  const type = useNavigationType();
   const navigate = useNavigate();
-  useEffect(() => {
+  useLayoutEffect(() => {
+    let y = window.scrollY;
+    const remember = () => { y = window.scrollY; };
+    window.addEventListener('scroll', remember, { passive: true });
+    return () => { window.removeEventListener('scroll', remember); positions.set(key, y); };
+  }, [key]);
+  useLayoutEffect(() => {
     // Старый адрес панели.
     if (hash.startsWith('#/admin')) return navigate('/admin', { replace: true });
+    if (type === 'POP' && positions.has(key)) return window.scrollTo({ top: positions.get(key), behavior: 'instant' });
     const target = hash && document.getElementById(hash.slice(1));
     if (target) target.scrollIntoView();
-    else window.scrollTo(0, 0);
+    else window.scrollTo({ top: 0, behavior: 'instant' });
   }, [pathname, hash, key]);
 }
 
@@ -28,7 +38,10 @@ export default function Site() {
   const [quiz, setQuiz] = useState(false);
   const [quick, setQuick] = useState(null);
   useScrollToHash();
-  const { keep } = useCart();
+  const { keep, setOpen } = useCart();
+  const { pathname } = useLocation();
+  // Переход на другую страницу закрывает открытые окна.
+  useEffect(() => { setQuiz(false); setQuick(null); setOpen(false); }, [pathname]);
   useEffect(() => { if (!loading && !error) keep(new Set(products.map(p => p.id))); }, [products, loading, error]);
   if (error) console.error(error);
   const openQuick = product => { setQuiz(false); setQuick(product); };

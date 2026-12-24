@@ -21,8 +21,10 @@ export function normalize(p) {
   const legacy = Object.fromEntries(Object.keys(BRANCHES).map(k => [k, p.shops?.includes(k) ? 3 : 0]));
   return { ...p, sku: p.sku || p.botId || '', stock: p.stock || legacy, gender: p.gender || 'any', interests: p.interests || [], inStock: p.inStock !== false };
 }
-export const stockTotal = p => Object.keys(BRANCHES).reduce((sum, k) => sum + (Number(p.stock?.[k]) || 0), 0);
-export const available = p => p.inStock && stockTotal(p) > 0;
+/* Штуки не считаются: в stock по филиалам важно только «есть» (больше 0) или «нет». */
+export const MAX_QTY = 20;
+export const inBranch = (p, k) => Number(p.stock?.[k]) > 0;
+export const available = p => p.inStock && Object.keys(BRANCHES).some(k => inBranch(p, k));
 export const branchNames = p => Object.keys(BRANCHES).filter(k => p.stock?.[k] > 0).map(k => BRANCHES[k]).join(', ');
 
 export const onSale = p => p.salePrice > 0 && p.salePrice < p.price && (!p.saleEnd || p.saleEnd >= dayKey());

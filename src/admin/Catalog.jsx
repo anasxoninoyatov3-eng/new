@@ -26,7 +26,7 @@ export default function Catalog({ products, run }) {
             <div className="flex-1 min-w-[200px]">
               <p className="font-display font-extrabold leading-tight">{p.name}</p>
               <p className="text-sm text-soft">{[p.sku, money(priceOf(p)), onSale(p) && 'акция', ageLabel(p) || 'возраст не указан', p.isHit && 'Хит', p.isNew && 'Новинка'].filter(Boolean).join(' • ')}</p>
-              <p className="text-sm font-bold">{Object.entries(BRANCHES).map(([k, n]) => `${n}: ${p.stock[k] || 0}`).join(' · ')}</p>
+              <p className="text-sm font-bold">{Object.entries(BRANCHES).filter(([k]) => p.stock[k] > 0).map(([, n]) => n).join(' · ') || 'нет в филиалах'}</p>
             </div>
             <label className="flex items-center gap-2 text-sm font-bold"><input type="checkbox" className="w-5 h-5 accent-[#009E3C]" checked={p.inStock} onChange={e => run(() => saveProduct({ ...p, inStock: e.target.checked }), 'Сохранено')} />На сайте</label>
             <button type="button" className="btn-plain w-10 h-10" aria-label="Изменить" onClick={() => { setEditing(p); window.scrollTo(0, 0); }}><Pencil className="ico" /></button>

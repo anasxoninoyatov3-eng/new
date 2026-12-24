@@ -1,5 +1,5 @@
 /* Расчёты заказов — используются и в браузере, и на сервере. */
-import { BRANCHES, money, nameOf, priceOf } from './products.js';
+import { BRANCHES, inBranch, money, nameOf, priceOf } from './products.js';
 
 export const STATUSES = {
   new: ['Новый', 'Yangi'],
@@ -14,10 +14,10 @@ export function totals(lines) {
   return { subtotal: total, total };
 }
 
-/* Где хватает остатка на каждую позицию. */
-export const branchHas = (branch, lines) => lines.every(l => (l.product.stock?.[branch] || 0) >= l.qty);
+/* Где есть каждая позиция. Хватает ли штук, менеджер уточняет по телефону. */
+export const branchHas = (branch, lines) => lines.every(l => inBranch(l.product, branch));
 export const fulfilmentBranch = lines => Object.keys(BRANCHES).find(k => branchHas(k, lines))
-  || Object.keys(BRANCHES).sort((a, b) => lines.filter(l => l.product.stock?.[b] > 0).length - lines.filter(l => l.product.stock?.[a] > 0).length)[0];
+  || Object.keys(BRANCHES).sort((a, b) => lines.filter(l => inBranch(l.product, b)).length - lines.filter(l => inBranch(l.product, a)).length)[0];
 
 export function buildOrder({ lines, customer, method, branch, address = '', channel = 'cart' }) {
   const sums = totals(lines);
@@ -26,7 +26,7 @@ export function buildOrder({ lines, customer, method, branch, address = '', chan
     createdAt: Date.now(), status: 'new', channel, customer, method, address,
     branch: branch || fulfilmentBranch(lines),
     items: lines.map(l => ({ id: l.product.id, sku: l.product.sku, name: l.product.name, price: priceOf(l.product), qty: l.qty })),
-    taken: null, ...sums
+    ...sums
   };
 }
 
@@ -44,32 +44,6 @@ export function receipt(o) {
     `Клиент: ${o.customer.name || 'без имени'}, ${o.customer.phone}`,
     o.channel === 'quick' ? 'Быстрый заказ: перезвонить и уточнить детали' : null
   ].filter(x => x !== null).join('\n');
-}
-
-/* Остатки списываются, когда менеджер подтверждает заказ, и возвращаются при отмене. */
-export function stockChange(order, status, products) {
-  const shouldTake = ['confirmed', 'courier', 'done'].includes(status);
-  if (shouldTake === Boolean(order.taken)) return { taken: order.taken, changed: [] };
-  const taken = shouldTake ? {} : null;
-  const changed = [];
-  for (const item of order.items) {
-    const product = products.find(p => p.id === item.id);
-    if (!product) continue;
-    const stock = { ...product.stock };
-    if (shouldTake) {
-      let left = item.qty;
-      taken[item.id] = {};
-      for (const k of [order.branch, ...Object.keys(BRANCHES).filter(b => b !== order.branch)]) {
-        const n = Math.min(left, stock[k] || 0);
-        if (n) { stock[k] -= n; taken[item.id][k] = n; left -= n; }
-        if (order.method === 'pickup') break;
-      }
-    } else {
-      for (const [k, n] of Object.entries(order.taken[item.id] || {})) stock[k] = (stock[k] || 0) + n;
-    }
-    changed.push({ ...product, stock });
-  }
-  return { taken, changed };
 }
 
 export const itemTitle = (item, products, lang) => {

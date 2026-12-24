@@ -1,8 +1,9 @@
-import { readCatalog, saveProduct } from '../server/catalog.js';
+import { readCatalog } from '../server/catalog.js';
 import { requireAdmin, route, session } from '../server/http.js';
 import { HttpError, db } from '../server/store.js';
-import { STATUSES, branchHas, buildOrder, stockChange } from '../src/orders.js';
-import { BRANCHES, available, normalize, stockTotal } from '../src/products.js';
+import { STATUSES, branchHas, buildOrder } from '../src/orders.js';
+import { notifyOrder } from '../server/notify.js';
+import { BRANCHES, MAX_QTY, available, normalize } from '../src/products.js';
 
 const text = (value, max) => String(value ?? '').trim().slice(0, max);
 const readOrders = async () => (await db('HVALS', 'orders')).map(JSON.parse).sort((a, b) => b.createdAt - a.createdAt);
@@ -45,7 +46,7 @@ export default route({
     const lines = body.items.map(item => {
       const product = products.find(p => p.id === item.id);
       const qty = Math.floor(Number(item.qty));
-      if (!product || !available(product) || !(qty >= 1) || qty > stockTotal(product)) throw new HttpError(409, 'stock');
+      if (!product || !available(product) || !(qty >= 1) || qty > MAX_QTY) throw new HttpError(409, 'stock');
       return { product, qty };
     });
     if (new Set(lines.map(l => l.product.id)).size !== lines.length) throw new HttpError(400, 'items');
@@ -62,6 +63,7 @@ export default route({
     };
     await db('HSET', 'orders', order.id, JSON.stringify(order));
     if (requestId) await db('SET', `request:${requestId}`, JSON.stringify(order), 'EX', 3600);
+    await notifyOrder(order);
     return { order };
   },
 
@@ -71,10 +73,7 @@ export default route({
     if (!Object.hasOwn(STATUSES, status)) throw new HttpError(400, 'status');
     const saved = await db('HGET', 'orders', String(id));
     if (!saved) throw new HttpError(404, 'missing');
-    const order = JSON.parse(saved);
-      const { taken, changed } = stockChange(order, status, (await readCatalog()).map(normalize));
-    for (const product of changed) await saveProduct(product);
-    await db('HSET', 'orders', order.id, JSON.stringify({ ...order, status, taken }));
+    await db('HSET', 'orders', String(id), JSON.stringify({ ...JSON.parse(saved), status }));
     return {};
   }
 });

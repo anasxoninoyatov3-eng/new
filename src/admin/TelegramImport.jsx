@@ -47,6 +47,33 @@ function Webhook() {
 
 const monthsAgo = n => { const d = new Date(); d.setMonth(d.getMonth() - n); return d.toISOString().slice(0, 10); };
 
+function Alerts() {
+  const [status, setStatus] = useState(null);
+  const [link, setLink] = useState('');
+  const [error, setError] = useState('');
+  const load = () => api('telegram').then(setStatus, () => {});
+  useEffect(() => { load(); const timer = setInterval(() => !document.hidden && load(), 5000); return () => clearInterval(timer); }, []);
+
+  const call = async action => {
+    setError('');
+    try { const data = await api('telegram', { method: 'POST', body: { action } }); setLink(data.url || ''); await load(); }
+    catch (e) { setError(e.code === 'connect' ? 'Сначала нажмите «Подключить вебхук» выше.' : e.code === 'notoken' ? 'Сначала добавьте TELEGRAM_BOT_TOKEN в Vercel.' : `Не получилось: ${e.message}`); }
+  };
+
+  return (
+    <section className="card p-5 space-y-3">
+      <h3 className="font-display font-extrabold text-lg">Заказы в Telegram</h3>
+      <p className="text-sm">Каждый новый заказ придёт сообщением от бота. Получателей сейчас: <b>{status?.subscribers ?? 0}</b>.</p>
+      <div className="flex flex-wrap gap-2">
+        <button type="button" className="btn-primary px-5 py-2.5" onClick={() => call('notify-link')}>Получать заказы</button>
+        {status?.subscribers > 0 && <button type="button" className="btn-plain px-4 py-2.5" onClick={() => call('notify-off')}>Отключить всех</button>}
+      </div>
+      {link && <a className="btn-leaf inline-flex px-5 py-2.5" href={link} target="_blank" rel="noopener">Открыть бота и нажать Start</a>}
+      {error && <p className="font-bold text-mandarin-deep text-sm" role="alert">{error}</p>}
+    </section>
+  );
+}
+
 function History() {
   const [since, setSince] = useState(() => monthsAgo(2));
   const [loaded, setFound] = useState(null);
@@ -132,7 +159,7 @@ function History() {
 export default function TelegramImport() {
   return (
     <div className="grid lg:grid-cols-2 gap-4 items-start">
-      <Webhook />
+      <div className="space-y-4"><Webhook /><Alerts /></div>
       <History />
     </div>
   );

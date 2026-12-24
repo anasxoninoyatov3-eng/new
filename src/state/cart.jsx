@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState } from 'react';
-import { stockTotal } from '../products.js';
+import { MAX_QTY } from '../products.js';
 
 const Ctx = createContext(null);
 const KEY = 'kinderin2-cart';
@@ -14,7 +14,7 @@ export function CartProvider({ children }) {
     if (qty > 0) next[id] = qty; else delete next[id];
     return next;
   });
-  const add = product => setQty(product.id, Math.min((items[product.id] || 0) + 1, stockTotal(product)));
+  const add = product => setQty(product.id, Math.min((items[product.id] || 0) + 1, MAX_QTY));
   // Товары, которых в каталоге больше нет, убираются из корзины.
   const keep = ids => setItems(old => {
     const next = Object.fromEntries(Object.entries(old).filter(([id]) => ids.has(id)));

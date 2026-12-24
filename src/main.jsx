@@ -5,6 +5,7 @@ import Sprite from './components/Sprite.jsx';
 import Site from './Site.jsx';
 import Home from './pages/Home.jsx';
 import Account from './pages/Account.jsx';
+import Product from './pages/Product.jsx';
 import { LangProvider } from './i18n.jsx';
 import { CartProvider } from './state/cart.jsx';
 import { CustomerProvider } from './state/customer.jsx';
@@ -20,6 +21,7 @@ function App() {
         <Route element={<Site />}>
           <Route index element={<Home />} />
           <Route path="account" element={<Account />} />
+          <Route path="product/:id" element={<Product />} />
         </Route>
         <Route path="admin" element={<Suspense fallback={<p className="p-8">Загрузка…</p>}><Admin /></Suspense>} />
         <Route path="*" element={<Navigate to="/" replace />} />

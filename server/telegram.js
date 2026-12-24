@@ -25,3 +25,7 @@ export async function photoOf(photo) {
   if (!res.ok) throw new Error(`photo ${res.status}`);
   return `data:image/jpeg;base64,${Buffer.from(await res.arrayBuffer()).toString('base64')}`;
 }
+
+/* Адрес, на который Telegram шлёт обновления, — основной адрес проекта. */
+export const hookUrl = req => `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL || req.headers.host}/api/telegram-webhook`;
+export const setHook = url => bot('setWebhook', { url, secret_token: webhookSecret(), allowed_updates: ['message', 'channel_post', 'edited_channel_post'] });

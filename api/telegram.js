@@ -2,9 +2,8 @@
 import { importPost } from '../server/import.js';
 import { requireAdmin, route } from '../server/http.js';
 import { HttpError, db } from '../server/store.js';
-import { bot, channel, hasToken, webhookSecret } from '../server/telegram.js';
-
-const hookUrl = req => `https://${req.headers.host}/api/telegram-webhook`;
+import { bot, channel, hasToken, hookUrl, setHook } from '../server/telegram.js';
+import { subscribeLink, subscribers, unsubscribeAll } from '../server/notify.js';
 
 export default route({
   async GET(req) {
@@ -15,7 +14,7 @@ export default route({
     return {
       hasToken: true, channel: channel(), last, bot: me.username,
       connected: hook.url === hookUrl(req), otherUrl: hook.url && hook.url !== hookUrl(req) ? hook.url : '',
-      pending: hook.pending_update_count, error: hook.last_error_message || ''
+      pending: hook.pending_update_count, error: hook.last_error_message || '', subscribers: (await subscribers()).length
     };
   },
   async POST(req) {
@@ -23,9 +22,11 @@ export default route({
     const { action, post, photos = [], show } = req.body || {};
     if (action === 'connect') {
       if (/^(localhost|127\.)/.test(req.headers.host)) throw new HttpError(400, 'local');
-      await bot('setWebhook', { url: hookUrl(req), secret_token: webhookSecret(), allowed_updates: ['channel_post', 'edited_channel_post'] });
+      await setHook(hookUrl(req));
       return {};
     }
+    if (action === 'notify-link') return { url: await subscribeLink(req) };
+    if (action === 'notify-off') { await unsubscribeAll(); return {}; }
     if (action === 'import') {
       if (!Number.isInteger(post?.id) || typeof post.text !== 'string' || !(post.date > 0)) throw new HttpError(400, 'post');
       if (!Array.isArray(photos) || photos.length > 10 || photos.some(p => typeof p !== 'string' || (p && !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(p)))) throw new HttpError(400, 'photo');

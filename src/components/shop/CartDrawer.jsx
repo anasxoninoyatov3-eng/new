@@ -6,7 +6,7 @@ import { useLang } from '../../i18n.jsx';
 import { useCart } from '../../state/cart.jsx';
 import { formatPhone, useCustomer, validPhone } from '../../state/customer.jsx';
 import { orderError, placeOrder } from '../../db.js';
-import { BRANCHES, BRANCH_INFO, available, money, nameOf, priceOf, stockTotal } from '../../products.js';
+import { BRANCHES, BRANCH_INFO, available, MAX_QTY, inBranch, money, nameOf, priceOf } from '../../products.js';
 import { branchHas, totals } from '../../orders.js';
 
 export default function CartDrawer({ products }) {
@@ -20,7 +20,7 @@ export default function CartDrawer({ products }) {
   const requestId = useRef(crypto.randomUUID());
 
   const lines = Object.entries(items)
-    .map(([id, qty]) => { const product = products.find(p => p.id === id); return product && available(product) ? { product, qty: Math.min(qty, stockTotal(product)) } : null; })
+    .map(([id, qty]) => { const product = products.find(p => p.id === id); return product && available(product) ? { product, qty: Math.min(qty, MAX_QTY) } : null; })
     .filter(Boolean);
   const sums = totals(lines);
   const name = form.name || customer?.name || '';
@@ -66,7 +66,7 @@ export default function CartDrawer({ products }) {
                 <div className="flex items-center gap-1">
                   <button type="button" className="btn-plain w-11 h-11 md:w-9 md:h-9" onClick={() => setQty(p.id, qty - 1)} aria-label="−">{qty === 1 ? <Trash2 className="ico" /> : <Minus className="ico" />}</button>
                   <span className="w-6 text-center font-extrabold">{qty}</span>
-                  <button type="button" className="btn-plain w-11 h-11 md:w-9 md:h-9 disabled:opacity-40" disabled={qty >= stockTotal(p)} onClick={() => setQty(p.id, qty + 1)} aria-label="+"><Plus className="ico" /></button>
+                  <button type="button" className="btn-plain w-11 h-11 md:w-9 md:h-9 disabled:opacity-40" disabled={qty >= MAX_QTY} onClick={() => setQty(p.id, qty + 1)} aria-label="+"><Plus className="ico" /></button>
                 </div>
               </li>
             ))}
@@ -93,8 +93,8 @@ export default function CartDrawer({ products }) {
                       <label className={`flex gap-3 rounded-2xl border-2 p-3 text-sm ${ok ? 'cursor-pointer' : 'opacity-60'} ${form.branch === k ? 'border-leaf bg-leaf-tint' : 'border-line'}`}>
                         <input type="radio" name="branch" className="accent-[#009E3C] w-4 h-4 mt-0.5" disabled={!ok} checked={form.branch === k} onChange={() => setForm(f => ({ ...f, branch: k }))} />
                         <span><b>{branch}</b> · {t(`до ${BRANCH_INFO[k].until}`, `${BRANCH_INFO[k].until} gacha`)}<br />
-                          {lines.map(({ product: p, qty }) => (
-                            <span key={p.id} className={`block text-xs ${(p.stock[k] || 0) >= qty ? 'text-leaf-deep' : 'text-mandarin-deep'}`}>{nameOf(p, lang)}: {p.stock[k] || 0} {t('шт.', 'dona')}</span>
+                          {lines.map(({ product: p }) => (
+                            <span key={p.id} className={`block text-xs ${inBranch(p, k) ? 'text-leaf-deep' : 'text-mandarin-deep'}`}>{nameOf(p, lang)}: {inBranch(p, k) ? t('есть', 'bor') : t('нет', 'yo‘q')}</span>
                           ))}
                         </span>
                       </label>

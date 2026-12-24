@@ -90,10 +90,10 @@ export default function ProductForm({ product, onSave, onCancel }) {
         <label className="block font-bold">Ссылка на товар в боте<input className="field mt-1" value={f.botId} onChange={set('botId')} placeholder="вставьте ссылку или код, например p-30405" /></label>
         <Checks legend="Интересы" options={INTERESTS} value={f.interests || []} onChange={setValue('interests')} />
         <fieldset>
-          <legend className="font-bold mb-1.5">Остатки по филиалам, шт.</legend>
-          <div className="grid grid-cols-3 gap-3">
+          <legend className="font-bold mb-1.5">Есть в филиалах</legend>
+          <div className="flex flex-wrap gap-5">
             {Object.entries(BRANCHES).map(([k, name]) => (
-              <label key={k} className="block text-sm font-semibold">{name}<input className="field mt-1" type="number" min="0" value={f.stock[k] ?? 0} onChange={e => setValue('stock')({ ...f.stock, [k]: e.target.value })} /></label>
+              <label key={k} className="flex items-center gap-2 font-semibold"><input type="checkbox" className="w-5 h-5 accent-[#009E3C]" checked={Number(f.stock[k]) > 0} onChange={e => setValue('stock')({ ...f.stock, [k]: e.target.checked ? 1 : 0 })} />{name}</label>
             ))}
           </div>
         </fieldset>
