@@ -1,29 +1,28 @@
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { Minus, Plus, Trash2 } from 'lucide-react';
 import { Modal, ToyImage } from '../ui.jsx';
 import Receipt from './Receipt.jsx';
 import { useLang } from '../../i18n.jsx';
 import { useCart } from '../../state/cart.jsx';
 import { formatPhone, useCustomer, validPhone } from '../../state/customer.jsx';
-import { placeOrder, useMyOrders } from '../../db.js';
+import { orderError, placeOrder } from '../../db.js';
 import { BRANCHES, BRANCH_INFO, available, money, nameOf, priceOf, stockTotal } from '../../products.js';
-import { balanceOf, branchHas, buildOrder, totals } from '../../orders.js';
+import { branchHas, totals } from '../../orders.js';
 
 export default function CartDrawer({ products }) {
   const { t, lang } = useLang();
   const { items, setQty, open, setOpen, clear } = useCart();
   const { customer } = useCustomer();
-  const balance = balanceOf(useMyOrders(customer));
   const [form, setForm] = useState({ name: '', phone: '', method: 'delivery', branch: '', address: '' });
-  const [useBonus, setUseBonus] = useState(false);
   const [order, setOrder] = useState(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const requestId = useRef(crypto.randomUUID());
 
   const lines = Object.entries(items)
     .map(([id, qty]) => { const product = products.find(p => p.id === id); return product && available(product) ? { product, qty: Math.min(qty, stockTotal(product)) } : null; })
     .filter(Boolean);
-  const sums = totals(lines, useBonus && !!customer, balance);
+  const sums = totals(lines);
   const name = form.name || customer?.name || '';
   const phone = form.phone || customer?.phone || '';
   const set = key => e => setForm(f => ({ ...f, [key]: e.target.value }));
@@ -38,14 +37,15 @@ export default function CartDrawer({ products }) {
     if (form.method === 'delivery' && !form.address.trim()) return setError(t('Укажите адрес доставки.', 'Yetkazish manzilini kiriting.'));
     setBusy(true);
     try {
-      const next = buildOrder({
-        lines, useBonus: useBonus && !!customer, balance,
-        customer: { name: name.trim(), phone, card: customer?.card || '' },
-        method: form.method, branch: form.method === 'pickup' ? form.branch : '', address: form.method === 'delivery' ? form.address.trim() : ''
-      });
-      setOrder(await placeOrder(next));
-      clear(); setError(''); setUseBonus(false);
-    } catch { setError(t('Не получилось отправить заказ. Попробуйте ещё раз.', 'Buyurtma yuborilmadi. Qayta urinib ko‘ring.')); }
+      setOrder(await placeOrder({
+        requestId: requestId.current,
+        items: lines.map(l => ({ id: l.product.id, qty: l.qty })),
+        customer: { name: name.trim(), phone },
+        method: form.method, branch: form.method === 'pickup' ? form.branch : '', address: form.address.trim()
+      }));
+      requestId.current = crypto.randomUUID();
+      clear(); setError('');
+    } catch (e) { setError(orderError(e, t)); }
     setBusy(false);
   };
 
@@ -108,16 +108,11 @@ export default function CartDrawer({ products }) {
           <div className="space-y-2">
             <input className="field" value={name} onChange={set('name')} placeholder={t('Ваше имя', 'Ismingiz')} />
             <input className="field" type="tel" value={phone} onChange={e => setForm(f => ({ ...f, phone: formatPhone(e.target.value) }))} placeholder="+998 __ ___ __ __" />
-            {customer
-              ? <label className="flex items-center gap-2 text-sm font-bold"><input type="checkbox" className="w-5 h-5 accent-[#009E3C]" checked={useBonus} onChange={e => setUseBonus(e.target.checked)} />{t('Списать бонусы', 'Bonuslarni ishlatish')} ({money(balance, lang)}, {t('до 30% чека', 'chekning 30% gacha')})</label>
-              : <p className="text-xs text-soft">{t('Войдите через Telegram или Google, чтобы копить и тратить бонусы.', 'Bonus yig‘ish uchun Telegram yoki Google orqali kiring.')}</p>}
           </div>
 
           <dl className="rounded-2xl bg-sand p-4 space-y-1 text-sm">
             <div className="flex justify-between"><dt>{t('Товары', 'Tovarlar')}</dt><dd className="font-bold">{money(sums.subtotal, lang)}</dd></div>
-            {sums.bonusUsed > 0 && <div className="flex justify-between text-leaf-deep"><dt>{t('Бонусы', 'Bonuslar')}</dt><dd>−{money(sums.bonusUsed, lang)}</dd></div>}
             <div className="flex justify-between text-lg font-display font-extrabold"><dt>{t('Итого', 'Jami')}</dt><dd>{money(sums.total, lang)}</dd></div>
-            {customer && <p className="text-xs text-soft">{t('Начислим после выполнения', 'Bajarilgach qo‘shiladi')}: +{money(sums.cashback, lang)}</p>}
           </dl>
           {error && <p className="font-bold text-mandarin-deep text-sm" role="alert">{error}</p>}
           <button className="btn-primary w-full py-4 text-lg" disabled={busy}>{t('Оформить заказ', 'Buyurtma berish')}</button>

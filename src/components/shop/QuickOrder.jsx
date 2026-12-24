@@ -1,11 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Modal } from '../ui.jsx';
 import Receipt from './Receipt.jsx';
 import { useLang } from '../../i18n.jsx';
 import { formatPhone, useCustomer, validPhone } from '../../state/customer.jsx';
-import { placeOrder } from '../../db.js';
+import { orderError, placeOrder } from '../../db.js';
 import { BRANCHES, money, nameOf, priceOf } from '../../products.js';
-import { buildOrder } from '../../orders.js';
 
 export default function QuickOrder({ product, onClose }) {
   const { t, lang } = useLang();
@@ -14,7 +13,8 @@ export default function QuickOrder({ product, onClose }) {
   const [branch, setBranch] = useState('');
   const [order, setOrder] = useState(null);
   const [error, setError] = useState('');
-  useEffect(() => { setOrder(null); setError(''); setBranch(''); }, [product?.id]);
+  const requestId = useRef('');
+  useEffect(() => { setOrder(null); setError(''); setBranch(''); requestId.current = crypto.randomUUID(); }, [product?.id]);
 
   const value = phone || customer?.phone || '';
   const branches = product ? Object.keys(BRANCHES).filter(k => product.stock[k] > 0) : [];
@@ -23,11 +23,12 @@ export default function QuickOrder({ product, onClose }) {
     if (!validPhone(value)) return setError(t('Введите номер полностью.', 'Raqamni to‘liq kiriting.'));
     const chosen = branch || branches[0];
     try {
-      setOrder(await placeOrder(buildOrder({
-        lines: [{ product, qty: 1 }], method: 'pickup', branch: chosen, channel: 'quick',
-        customer: { name: customer?.name || '', phone: value, card: customer?.card || '' }
-      })));
-    } catch { setError(t('Не получилось отправить.', 'Yuborilmadi.')); }
+      setOrder(await placeOrder({
+        requestId: requestId.current,
+        items: [{ id: product.id, qty: 1 }], method: 'pickup', branch: chosen, channel: 'quick',
+        customer: { name: customer?.name || '', phone: value }
+      }));
+    } catch (e) { setError(orderError(e, t)); }
   };
 
   return (

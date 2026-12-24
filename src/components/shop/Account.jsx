@@ -6,7 +6,7 @@ import { useLang } from '../../i18n.jsx';
 import { useCustomer } from '../../state/customer.jsx';
 import { useMyOrders } from '../../db.js';
 import { money } from '../../products.js';
-import { RULES, STATUSES, balanceOf, itemTitle } from '../../orders.js';
+import { STATUSES, itemTitle } from '../../orders.js';
 
 function Login() {
   const { t } = useLang();
@@ -32,9 +32,6 @@ function Cabinet({ products }) {
           <p className="font-bold">{customer.name || customer.phone}</p>
           {customer.username && <p className="text-sm">{customer.username}</p>}
           <p className="font-display font-extrabold text-xl">{customer.card}</p>
-          <p className="mt-3 text-sm">{t('Бонусы', 'Bonuslar')}</p>
-          <p className="font-display font-extrabold text-3xl">{money(balanceOf(orders), lang)}</p>
-          <p className="text-xs mt-1">{t(`Кешбэк ${RULES.cashback * 100}% с выполненных заказов`, `Bajarilgan buyurtmalardan ${RULES.cashback * 100}% keshbek`)}</p>
         </div>
       </div>
       <p className="mt-3 text-sm text-soft text-center">{t('Покажите QR-код на кассе: Альфраганус, Паркент, Чимган.', 'QR-kodni kassada ko‘rsating: Alfraganus, Parkent, Chimgan.')}</p>

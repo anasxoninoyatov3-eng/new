@@ -1,7 +1,5 @@
-/* Расчёты и правила заказов. Условия бонусов — демонстрационные. */
+/* Расчёты заказов — используются и в браузере, и на сервере. */
 import { BRANCHES, money, nameOf, priceOf } from './products.js';
-
-export const RULES = { cashback: 0.05, maxBonusShare: 0.3, welcome: 25000 };
 
 export const STATUSES = {
   new: ['Новый', 'Yangi'],
@@ -11,24 +9,18 @@ export const STATUSES = {
   cancelled: ['Отменён', 'Bekor qilindi']
 };
 
-export function totals(lines, useBonus, balance) {
-  const subtotal = lines.reduce((sum, l) => sum + priceOf(l.product) * l.qty, 0);
-  const bonusUsed = useBonus ? Math.max(0, Math.min(balance, Math.floor(subtotal * RULES.maxBonusShare))) : 0;
-  const total = subtotal - bonusUsed;
-  return { subtotal, bonusUsed, total, cashback: Math.round(total * RULES.cashback) };
+export function totals(lines) {
+  const total = lines.reduce((sum, l) => sum + priceOf(l.product) * l.qty, 0);
+  return { subtotal: total, total };
 }
-
-export const balanceOf = orders => RULES.welcome
-  + orders.filter(o => o.status === 'done').reduce((s, o) => s + o.cashback, 0)
-  - orders.filter(o => o.status !== 'cancelled').reduce((s, o) => s + o.bonusUsed, 0);
 
 /* Где хватает остатка на каждую позицию. */
 export const branchHas = (branch, lines) => lines.every(l => (l.product.stock?.[branch] || 0) >= l.qty);
 export const fulfilmentBranch = lines => Object.keys(BRANCHES).find(k => branchHas(k, lines))
   || Object.keys(BRANCHES).sort((a, b) => lines.filter(l => l.product.stock?.[b] > 0).length - lines.filter(l => l.product.stock?.[a] > 0).length)[0];
 
-export function buildOrder({ lines, useBonus = false, balance = 0, customer, method, branch, address = '', channel = 'cart' }) {
-  const sums = totals(lines, useBonus, balance);
+export function buildOrder({ lines, customer, method, branch, address = '', channel = 'cart' }) {
+  const sums = totals(lines);
   return {
     id: 'K-' + Date.now().toString(36).slice(-5).toUpperCase() + Math.floor(Math.random() * 90 + 10),
     createdAt: Date.now(), status: 'new', channel, customer, method, address,
@@ -46,7 +38,6 @@ export function receipt(o) {
     ...o.items.map(i => `${i.sku}  ${i.name}\n      ${i.qty} × ${money(i.price)} = ${money(i.qty * i.price)}`),
     '',
     `Товары: ${money(o.subtotal)}`,
-    o.bonusUsed ? `Бонусы: −${money(o.bonusUsed)}` : null,
     `ИТОГО: ${money(o.total)}`,
     '',
     o.method === 'pickup' ? `Самовывоз: ${BRANCHES[o.branch]}` : `Доставка по Ташкенту: ${o.address}\nСобирает филиал: ${BRANCHES[o.branch]}`,

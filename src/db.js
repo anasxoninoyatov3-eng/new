@@ -1,80 +1,58 @@
-/* Товары и заказы. Без настроек Firebase всё живёт в localStorage этого браузера (демо). */
+/* Товары и заказы лежат на сервере, общие для всех покупателей и панели. */
 import { useEffect, useMemo, useState } from 'react';
-import { collection, deleteDoc, doc, getDocs, getFirestore, setDoc, writeBatch } from 'firebase/firestore/lite';
-import { app, configured } from './firebase.js';
+import { api } from './api.js';
 import { SEED } from './seed.js';
-import { normalize } from './products.js';
-import { demoOrders } from './demoOrders.js';
+import { PHONE, normalize } from './products.js';
 
-const db = configured ? getFirestore(app) : null;
 const EVENT = 'kinderin-db';
-const key = name => `kinderin2-${name}`;
-const initial = { products: () => SEED, orders: () => demoOrders(SEED), 'my-orders': () => [] };
-
-export function readLocal(name) {
-  try { return JSON.parse(localStorage.getItem(key(name))) ?? initial[name](); } catch { return initial[name](); }
-}
-function writeLocal(name, list) {
-  localStorage.setItem(key(name), JSON.stringify(list));
-  window.dispatchEvent(new Event(EVENT));
-}
 const changed = () => window.dispatchEvent(new Event(EVENT));
 
-function useCollection(name, remote = configured) {
-  const [state, setState] = useState({ list: [], loading: true, error: null });
+/* Перечитывает список после изменений, при возврате на вкладку и, если задано, по таймеру. */
+function useRemote(path, field, initial, every = 0) {
+  const [state, setState] = useState({ list: initial, loading: true, error: null });
   useEffect(() => {
-    const load = remote
-      ? () => getDocs(collection(db, name)).then(
-        snap => setState({ list: snap.docs.map(d => ({ ...d.data(), id: d.id })), loading: false, error: null }),
-        error => setState({ list: [], loading: false, error }))
-      : () => setState({ list: readLocal(name), loading: false, error: null });
+    if (!path) return setState({ list: initial, loading: false, error: null });
+    let alive = true;
+    const load = () => api(path).then(
+      data => alive && setState({ list: data[field], loading: false, error: null }),
+      error => alive && setState(old => ({ ...old, loading: false, error })));
     load();
+    const timer = every && setInterval(() => !document.hidden && load(), every);
     window.addEventListener(EVENT, load);
-    window.addEventListener('storage', load);
-    return () => { window.removeEventListener(EVENT, load); window.removeEventListener('storage', load); };
-  }, [name, remote]);
+    window.addEventListener('focus', load);
+    return () => { alive = false; clearInterval(timer); window.removeEventListener(EVENT, load); window.removeEventListener('focus', load); };
+  }, [path, field, every]);
   return state;
 }
 
+const NONE = [];
+
 export function useProducts() {
-  const { list, loading, error } = useCollection('products');
+  const { list, loading, error } = useRemote('products', 'products', SEED);
   const products = useMemo(() => list.map(normalize).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)), [list]);
   return { products, loading, error };
 }
 export function useOrders() {
-  const { list, loading, error } = useCollection('orders');
-  const orders = useMemo(() => [...list].sort((a, b) => b.createdAt - a.createdAt), [list]);
-  return { orders, loading, error };
+  const { list, loading, error } = useRemote('orders', 'orders', NONE, 8000);
+  return { orders: list, loading, error };
 }
-/* История покупателя: в демо берётся из общей базы (статусы обновляются), с Firebase — копия в браузере. */
 export function useMyOrders(customer) {
-  const { list } = useCollection(configured ? 'my-orders' : 'orders', false);
-  return useMemo(() => (customer ? list.filter(o => o.customer.card === customer.card || (customer.phone && o.customer.phone === customer.phone)).sort((a, b) => b.createdAt - a.createdAt) : []), [list, customer]);
+  return useRemote(customer?.session ? 'orders?mine=1' : '', 'orders', NONE).list;
 }
 
-export async function save(name, { id, ...data }) {
-  const docId = id || crypto.randomUUID();
-  if (configured) return setDoc(doc(db, name, docId), data).then(changed);
-  const list = readLocal(name);
-  const item = { ...data, id: docId };
-  writeLocal(name, list.some(x => x.id === docId) ? list.map(x => (x.id === docId ? item : x)) : [item, ...list]);
-}
-export async function remove(name, id) {
-  if (configured) return deleteDoc(doc(db, name, id)).then(changed);
-  writeLocal(name, readLocal(name).filter(x => x.id !== id));
-}
-export async function placeOrder(order) {
-  await save('orders', order);
-  if (configured) writeLocal('my-orders', [order, ...readLocal('my-orders')]);
+export const saveProduct = product => api('products', { method: 'PUT', body: { product } }).then(changed);
+export const removeProduct = id => api('products', { method: 'DELETE', body: { id } }).then(changed);
+export const setStatus = (id, status) => api('orders', { method: 'PATCH', body: { id, status } }).then(changed);
+export async function placeOrder(request) {
+  const { order } = await api('orders', { method: 'POST', body: request });
+  changed();
   return order;
 }
-export async function importSeed() {
-  if (!configured) return writeLocal('products', SEED);
-  const batch = writeBatch(db);
-  SEED.forEach(({ id, ...data }) => batch.set(doc(db, 'products', id), data));
-  return batch.commit().then(changed);
-}
-export function resetDemo() {
-  Object.keys(initial).forEach(name => localStorage.removeItem(key(name)));
-  changed();
+
+export function orderError(e, t) {
+  if (e.code === 'stock') { changed(); return t('Какого-то товара уже не хватает. Проверьте корзину.', 'Ba’zi tovarlar yetarli emas. Savatni tekshiring.'); }
+  if (e.code === 'limit') return t('Слишком много заказов подряд. Подождите 10 минут.', 'Juda ko‘p buyurtma. 10 daqiqa kuting.');
+  if (e.code === 'phone') return t('Проверьте номер телефона.', 'Telefon raqamini tekshiring.');
+  const call = PHONE.replace(/(\+998)(\d\d)(\d{3})(\d\d)(\d\d)/, '$1 $2 $3 $4 $5');
+  return t(`Заказ не отправлен. Позвоните нам: ${call}`, `Buyurtma yuborilmadi. Qo‘ng‘iroq qiling: ${call}`);
 }

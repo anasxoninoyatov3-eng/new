@@ -1,5 +1,4 @@
-/* Фото сжимается в браузере и хранится прямо в документе Firestore (лимит документа 1 МБ),
-   поэтому Firebase Storage и платный тариф не нужны. */
+/* Фото сжимается в браузере и хранится вместе с товаром, отдельное хранилище файлов не нужно. */
 export async function compress(file, side = 640) {
   const image = await createImageBitmap(file);
   const k = Math.min(1, side / Math.max(image.width, image.height));

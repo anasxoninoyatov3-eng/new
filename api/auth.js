@@ -1,6 +1,9 @@
 /* Проверяет ID-токен Google или Telegram на сервере. Секреты не нужны: подпись
    проверяется открытыми ключами провайдера. В разработке подключается из vite.config.js. */
-import { createPublicKey, verify } from 'node:crypto';
+import { createPublicKey, randomBytes, verify } from 'node:crypto';
+import { isAdmin } from '../server/admins.js';
+import { bearer, route, session, sha } from '../server/http.js';
+import { HttpError, db, hasStore } from '../server/store.js';
 import { GOOGLE_CLIENT_ID, TELEGRAM_CLIENT_ID } from '../src/authIds.js';
 
 export const PROVIDERS = {
@@ -32,16 +35,32 @@ export async function identify(provider, token) {
   const { keys } = await (await fetch(config.jwks)).json();
   const c = verifyJwt(token, keys, { issuers: config.issuers, audience: config.audience });
   return provider === 'google'
-    ? { id: `google:${c.sub}`, name: c.name || c.email, username: c.email || '' }
+    ? { id: `google:${c.sub}`, name: c.name || c.email, username: c.email || '', emailVerified: c.email_verified === true }
     : { id: `tg:${c.sub}`, name: c.name || c.preferred_username || 'Telegram', username: c.preferred_username ? `@${c.preferred_username}` : '', phone: c.phone_number || '' };
 }
 
-export default async function handler(req, res) {
-  if (req.method !== 'POST') return res.status(405).end();
-  try {
-    return res.status(200).json(await identify(req.body?.provider, req.body?.token));
-  } catch (e) {
-    console.warn('auth rejected:', e.message);
-    return res.status(401).json({ error: 'rejected' });
+const MONTH = 60 * 60 * 24 * 30;
+
+export default route({
+  async POST(req) {
+    let user;
+    try { user = await identify(req.body?.provider, req.body?.token); }
+    catch (e) { console.warn('auth rejected:', e.message); throw new HttpError(401, 'rejected'); }
+    const admin = isAdmin(req.body.provider, user);
+    delete user.emailVerified;
+    if (!hasStore()) return { ...user, admin, session: '' };
+    const token = randomBytes(32).toString('hex');
+    await db('SET', `session:${sha(token)}`, JSON.stringify({ id: user.id, admin }), 'EX', MONTH);
+    return { ...user, admin, session: token };
+  },
+  async GET(req) {
+    if (!hasStore()) throw new HttpError(503, 'nodb');
+    const user = await session(req);
+    if (!user) throw new HttpError(401, 'login');
+    return { admin: user.admin };
+  },
+  async DELETE(req) {
+    if (hasStore() && bearer(req)) await db('DEL', `session:${sha(bearer(req))}`);
+    return {};
   }
-}
+});

@@ -4,14 +4,10 @@ import { Mascot } from './ui.jsx';
 import { useLang } from '../i18n.jsx';
 import { useCart } from '../state/cart.jsx';
 import { useCustomer } from '../state/customer.jsx';
-import { useMyOrders } from '../db.js';
-import { balanceOf } from '../orders.js';
-import { money } from '../products.js';
 
 function Profile({ onAccount }) {
-  const { t, lang } = useLang();
+  const { t } = useLang();
   const { customer } = useCustomer();
-  const balance = balanceOf(useMyOrders(customer));
   if (!customer) {
     return (
       <button type="button" className="btn-plain h-11 px-3 text-sm whitespace-nowrap" onClick={onAccount}>
@@ -20,12 +16,9 @@ function Profile({ onAccount }) {
     );
   }
   return (
-    <button type="button" className="btn-plain h-12 pl-1.5 pr-2.5 gap-2" onClick={onAccount} aria-label={`${t('Карта покупателя', 'Xaridor kartasi')}, ${money(balance, lang)}`}>
+    <button type="button" className="btn-plain h-12 pl-1.5 pr-2.5 gap-2" onClick={onAccount} aria-label={t('Карта покупателя', 'Xaridor kartasi')}>
       <span className="w-8 h-8 rounded-full bg-mandarin text-white font-extrabold flex items-center justify-center uppercase">{(customer.name || 'K')[0]}</span>
-      <span className="text-left leading-none">
-        <span className="block text-[10px] font-bold text-soft">{t('Бонусы', 'Bonuslar')}</span>
-        <span className="block text-sm font-extrabold text-leaf-deep whitespace-nowrap">{balance.toLocaleString('ru-RU')}</span>
-      </span>
+      <span className="text-sm font-extrabold max-w-[7rem] truncate">{(customer.name || 'Kinderin').split(' ')[0]}</span>
       <QrCode className="w-5 h-5" />
     </button>
   );

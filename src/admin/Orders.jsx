@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { Copy, Phone } from 'lucide-react';
 import { BRANCHES, money } from '../products.js';
-import { STATUSES, receipt, stockChange } from '../orders.js';
-import { save } from '../db.js';
+import { STATUSES, receipt } from '../orders.js';
+import { setStatus } from '../db.js';
 
-export default function Orders({ orders, products, run }) {
+export default function Orders({ orders, run }) {
   const [search, setSearch] = useState('');
   const [busy, setBusy] = useState('');
   const query = search.trim().toLowerCase();
@@ -12,11 +12,7 @@ export default function Orders({ orders, products, run }) {
 
   const move = async (order, status) => {
     setBusy(order.id);
-    await run(async () => {
-      const { taken, changed } = stockChange(order, status, products);
-      for (const product of changed) await save('products', product);
-      await save('orders', { ...order, status, taken });
-    }, `${order.id}: ${STATUSES[status][0]}`);
+    await run(() => setStatus(order.id, status), `${order.id}: ${STATUSES[status][0]}`);
     setBusy('');
   };
 
