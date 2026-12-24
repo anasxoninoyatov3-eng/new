@@ -1,8 +1,10 @@
 /* База сайта. На Vercel — Upstash Redis (Storage → Upstash), на компьютере — файл .data/db.json. */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 
-const url = () => process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
-const token = () => process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
+/* Vercel может добавить к именам переменных свой префикс, например STORAGE_KV_REST_API_URL. */
+const find = (...names) => Object.entries(process.env).find(([key, value]) => value && names.some(n => key === n || key.endsWith(`_${n}`)))?.[1];
+const url = () => find('KV_REST_API_URL', 'UPSTASH_REDIS_REST_URL');
+const token = () => find('KV_REST_API_TOKEN', 'UPSTASH_REDIS_REST_TOKEN');
 
 export class HttpError extends Error {
   constructor(status, code) { super(code); this.status = status; this.code = code; }
