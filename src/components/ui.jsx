@@ -10,7 +10,7 @@ export const Mascot = ({ className }) => <img className={`object-contain ${class
 export const Out = ({ href, className, children }) => <a className={className} href={href} target="_blank" rel="noopener">{children}</a>;
 
 export function ToyImage({ product }) {
-  if (product.photo) return <img src={product.photo} alt={product.name} className="w-full h-full object-contain rounded-2xl" loading="lazy" />;
+  if (product.photo) return <img src={product.photo} alt={product.name} className="w-full h-full object-cover rounded-2xl" loading="lazy" />;
   if (ART[product.art]) return <div className="w-full h-full" dangerouslySetInnerHTML={{ __html: ART[product.art] }} />;
   return <div className="w-full h-full flex items-center justify-center"><Mascot className="w-24 h-24 max-h-full opacity-90" /></div>;
 }

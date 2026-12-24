@@ -28,7 +28,7 @@ export default function Hero({ products, onQuiz }) {
           {hit && (
             <article className="card relative p-5">
               <span className="rounded-full bg-mandarin text-white font-display font-bold px-3.5 py-1">{t('Выбор недели', 'Hafta tanlovi')}</span>
-              <div className="rounded-3xl bg-mandarin-tint aspect-[16/10] p-2 mt-3"><ToyImage product={hit} /></div>
+              <div className={`rounded-3xl mt-3 ${hit.photo ? 'aspect-[4/5] w-full max-w-xs mx-auto overflow-hidden' : 'bg-mandarin-tint aspect-[16/10] p-2'}`}><ToyImage product={hit} /></div>
               <h2 className="mt-4 font-display font-extrabold text-2xl leading-tight">{nameOf(hit, lang)}</h2>
               <p className="text-sm text-soft mt-1">{[ageLabel(hit, lang), branchNames(hit)].filter(Boolean).join(' • ')}</p>
               <p className="font-display font-extrabold text-2xl mt-2">{money(priceOf(hit), lang)}</p>
