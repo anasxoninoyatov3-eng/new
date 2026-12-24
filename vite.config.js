@@ -3,10 +3,13 @@ import react from '@vitejs/plugin-react';
 import auth from './api/auth.js';
 import orders from './api/orders.js';
 import products from './api/products.js';
+import photo from './api/photo.js';
+import telegram from './api/telegram.js';
+import telegramWebhook from './api/telegram-webhook.js';
 
 /* /api на локальном сервере — тот же код, что и на хостинге. */
 function localApi() {
-  const routes = { auth, orders, products };
+  const routes = { auth, orders, products, photo, telegram, 'telegram-webhook': telegramWebhook };
   const middleware = (req, res, next) => {
     const url = new URL(req.url, 'http://local');
     const handler = routes[url.pathname.slice(1)];

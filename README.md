@@ -25,6 +25,14 @@ Google и Telegram, Client ID лежат в `src/authIds.js`. Разрешите
 ## Панель менеджера
 Открывается по `/admin` только аккаунтам из `server/admins.js`.
 
+## Товары из Telegram-канала
+1. Бот добавлен администратором канала (@kinderinuz; другой канал — переменная `TELEGRAM_CHANNEL`).
+2. Vercel → Environment Variables: `TELEGRAM_BOT_TOKEN` (секрет) → Redeploy.
+3. Панель → «Авто-импорт Telegram» → «Подключить вебхук».
+
+Старые посты: там же, из экспорта Telegram Desktop (JSON + фото). Разбор постов — `src/tgParse.js`.
+Удаление поста в канале Telegram боту не сообщает: такой товар скройте в каталоге.
+
 ## Структура
     api/           вход, товары, заказы
     server/        база, сессии, список администраторов

@@ -54,26 +54,34 @@ async function firestore(key, [op, name, ...args]) {
   const write = (path, value, until = 0) => rest(key, path, { method: 'PATCH', body: { fields: { v: { stringValue: value }, until: { integerValue: String(until) } } } });
   const item = () => `/${name}/${docId(args[0])}`;
   // Метка версии позволяет не перечитывать весь список, пока он не менялся (бережёт лимит чтений).
-  const touch = () => write(`/kv/version:${name}`, randomUUID());
+  const touch = async (field, value) => {
+    const cache = lists.get(name);
+    const current = cache && (await read(`/kv/version:${name}`))?.fields.v.stringValue;
+    const next = randomUUID();
+    await write(`/kv/version:${name}`, next);
+    if (!cache || cache.version !== current) return lists.delete(name);
+    if (value === null) cache.values.delete(field); else cache.values.set(field, value);
+    cache.version = next;
+  };
 
   if (op === 'GET') return (await read(kv))?.fields.v?.stringValue ?? null;
   if (op === 'SET') return write(kv, args[0], args[1] === 'EX' ? Date.now() + args[2] * 1000 : 0);
   if (op === 'DEL') return rest(key, kv, { method: 'DELETE' });
   if (op === 'HGET') return (await read(item()))?.fields.v.stringValue ?? null;
-  if (op === 'HSET') { await write(item(), args[1]); return touch(); }
-  if (op === 'HDEL') { await rest(key, item(), { method: 'DELETE' }); return touch(); }
+  if (op === 'HSET') { await write(item(), args[1]); return touch(docId(args[0]), args[1]); }
+  if (op === 'HDEL') { await rest(key, item(), { method: 'DELETE' }); return touch(docId(args[0]), null); }
   if (op === 'HVALS') {
     const version = (await read(`/kv/version:${name}`))?.fields.v.stringValue;
-    if (version && lists.get(name)?.version === version) return lists.get(name).values;
-    const values = [];
+    if (version && lists.get(name)?.version === version) return [...lists.get(name).values.values()];
+    const values = new Map();
     let page = '';
     do {
       const data = await rest(key, `/${name}?pageSize=300${page && `&pageToken=${encodeURIComponent(page)}`}`);
-      values.push(...(data?.documents || []).map(d => d.fields.v.stringValue));
+      for (const d of data?.documents || []) values.set(d.name.split('/').pop(), d.fields.v.stringValue);
       page = data?.nextPageToken || '';
     } while (page);
     lists.set(name, { version, values });
-    return values;
+    return [...values.values()];
   }
   if (op === 'INCR') {
     // Firestore сам не удаляет просроченное: старый счётчик убираем перед увеличением.

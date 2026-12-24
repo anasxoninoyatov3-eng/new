@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ClipboardList, LayoutDashboard, Package } from 'lucide-react';
+import { ClipboardList, LayoutDashboard, Package, Send } from 'lucide-react';
 import { api } from '../api.js';
 import { useOrders, useProducts } from '../db.js';
 import { useCustomer } from '../state/customer.jsx';
@@ -8,8 +8,9 @@ import { Mascot } from '../components/ui.jsx';
 import Dashboard from './Dashboard.jsx';
 import Orders from './Orders.jsx';
 import Catalog from './Catalog.jsx';
+import TelegramImport from './TelegramImport.jsx';
 
-const TABS = [['dashboard', 'Дашборд', LayoutDashboard], ['orders', 'Заказы', ClipboardList], ['catalog', 'Каталог', Package]];
+const TABS = [['dashboard', 'Дашборд', LayoutDashboard], ['orders', 'Заказы', ClipboardList], ['catalog', 'Каталог', Package], ['telegram', 'Авто-импорт Telegram', Send]];
 
 function Panel() {
   const [tab, setTab] = useState('dashboard');
@@ -46,6 +47,7 @@ function Panel() {
       {tab === 'dashboard' && <Dashboard orders={orders} />}
       {tab === 'orders' && <Orders orders={orders} run={run} />}
       {tab === 'catalog' && <Catalog products={products} run={run} />}
+      {tab === 'telegram' && <TelegramImport />}
     </div>
   );
 }
