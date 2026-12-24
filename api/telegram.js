@@ -20,7 +20,7 @@ export default route({
   },
   async POST(req) {
     await requireAdmin(req);
-    const { action, post, photo, show } = req.body || {};
+    const { action, post, photos = [], show } = req.body || {};
     if (action === 'connect') {
       if (/^(localhost|127\.)/.test(req.headers.host)) throw new HttpError(400, 'local');
       await bot('setWebhook', { url: hookUrl(req), secret_token: webhookSecret(), allowed_updates: ['channel_post', 'edited_channel_post'] });
@@ -28,9 +28,9 @@ export default route({
     }
     if (action === 'import') {
       if (!Number.isInteger(post?.id) || typeof post.text !== 'string' || !(post.date > 0)) throw new HttpError(400, 'post');
-      if (photo && !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(photo)) throw new HttpError(400, 'photo');
-      if (photo?.length > 900000) throw new HttpError(413, 'large');
-      return importPost({ id: post.id, date: post.date, text: post.text.slice(0, 5000), links: Array.isArray(post.links) ? post.links.map(String).slice(0, 20) : [] }, { photo, show: show !== false });
+      if (!Array.isArray(photos) || photos.length > 10 || photos.some(p => typeof p !== 'string' || (p && !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(p)))) throw new HttpError(400, 'photo');
+      if (photos.some(p => p.length > 900000)) throw new HttpError(413, 'large');
+      return importPost({ id: post.id, date: post.date, text: post.text.slice(0, 5000), title: String(post.title || '').slice(0, 90), links: Array.isArray(post.links) ? post.links.map(String).slice(0, 20) : [] }, { photos, show: show !== false });
     }
     throw new HttpError(400, 'action');
   }

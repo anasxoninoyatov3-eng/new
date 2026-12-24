@@ -4,12 +4,13 @@ import { prepareCatalog, readCatalog, saveProduct, savePhoto } from './catalog.j
 
 const same = (a, b) => a && b && a.toLowerCase() === b.toLowerCase();
 
-export async function importPost({ id, date, text, links }, { photo = '', show = true } = {}) {
-  const items = parsePost({ text, links, date });
+export async function importPost({ id, date, text, links, title }, { photos = [], show = true } = {}) {
+  const items = parsePost({ text, links, date, title });
   if (!items.length) return { saved: [], skipped: 0 };
   await prepareCatalog();
   const catalog = await readCatalog();
-  const photoUrl = photo ? await savePhoto(`tg-${id}`, photo) : '';
+  const urls = [];
+  for (const [n, data] of photos.entries()) urls.push(data ? await savePhoto(n ? `tg-${id}-${n + 1}` : `tg-${id}`, data) : '');
   const saved = [];
   let skipped = 0;
 
@@ -44,6 +45,7 @@ export async function importPost({ id, date, text, links }, { photo = '', show =
       tgMessageId: id,
       createdAt: old?.createdAt || date
     };
+    const photoUrl = urls[index] || urls[0];
     if (photoUrl && (!product.photo || product.photo.includes(`id=tg-`))) product.photo = photoUrl;
     await saveProduct(product);
     saved.push(product.name);

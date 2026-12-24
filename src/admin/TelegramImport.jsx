@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { RefreshCw, Upload } from 'lucide-react';
 import { api } from '../api.js';
-import { fromExport, parsePost } from '../tgParse.js';
+import { botIdOf, catalogNames, fromExport, parsePost, photosFor } from '../tgParse.js';
 import { money } from '../products.js';
 import { compress } from './photo.js';
 
@@ -45,8 +45,11 @@ function Webhook() {
   );
 }
 
+const monthsAgo = n => { const d = new Date(); d.setMonth(d.getMonth() - n); return d.toISOString().slice(0, 10); };
+
 function History() {
-  const [found, setFound] = useState(null);
+  const [since, setSince] = useState(() => monthsAgo(2));
+  const [loaded, setFound] = useState(null);
   const [show, setShow] = useState(true);
   const [progress, setProgress] = useState(null);
   const [error, setError] = useState('');
@@ -59,22 +62,28 @@ function History() {
     try {
       const { messages } = JSON.parse(await json.text());
       const photos = new Map(files.map(f => [f.name, f]));
+      const names = catalogNames(messages);
       const posts = messages.filter(m => m.type === 'message').map(m => {
-        const post = fromExport(m);
-        return { post, items: parsePost(post), photo: m.photo && photos.get(m.photo.split('/').pop()) };
+        const { photos: paths, ...post } = fromExport(m);
+        post.title = names.get(botIdOf(post.links)) || '';
+        const items = parsePost(post);
+        return { post, items, photos: photosFor(paths, items.length).map(path => photos.get(path.split('/').pop())).filter(Boolean) };
       }).filter(p => p.items.length).sort((a, b) => a.post.id - b.post.id);
       setFound({ total: messages.length, posts });
     } catch { setError('Не получилось прочитать result.json.'); }
   };
 
+  const found = loaded && { total: loaded.total, posts: loaded.posts.filter(p => !since || p.post.date >= Date.parse(since)) };
+
   const run = async () => {
     const result = { done: 0, total: found.posts.length, saved: 0, failed: [] };
     setProgress({ ...result });
     // От старых к новым: последняя цена в канале остаётся главной.
-    for (const { post, photo } of found.posts) {
+    for (const { post, photos } of found.posts) {
       try {
-        const data = photo ? await compress(photo, 900) : '';
-        const answer = await api('telegram', { method: 'POST', body: { action: 'import', post, photo: data, show } });
+        const data = [];
+        for (const file of photos) data.push(await compress(file, 900));
+        const answer = await api('telegram', { method: 'POST', body: { action: 'import', post, photos: data, show } });
         result.saved += answer.saved.length;
       } catch (e) {
         result.failed.push(`пост ${post.id}: ${e.message}`);
@@ -92,12 +101,15 @@ function History() {
     <section className="card p-5 space-y-3">
       <h3 className="font-display font-extrabold text-lg">Старые посты из канала</h3>
       <p className="text-sm">Telegram Desktop → канал → ⋮ → <b>Экспорт истории чата</b> → отметьте <b>Фотографии</b>, формат <b>JSON</b>. Затем выберите всю папку экспорта.</p>
+      <label className="flex flex-wrap items-center gap-2 text-sm font-bold">Брать посты с
+        <input type="date" className="field w-auto" value={since} disabled={running} onChange={e => { setSince(e.target.value); setProgress(null); }} />
+      </label>
       <label className="btn-leaf inline-flex px-5 py-2.5 cursor-pointer"><Upload className="ico" />Выбрать папку экспорта
         <input type="file" webkitdirectory="" multiple className="sr-only" disabled={running} onChange={e => pick(e.target.files)} />
       </label>
       {found && (
         <>
-          <p className="font-bold">Сообщений: {found.total}. С товарами: {found.posts.length} постов, {items.length} позиций, с фото: {found.posts.filter(p => p.photo).length}.</p>
+          <p className="font-bold">Сообщений: {found.total}. С товарами: {found.posts.length} постов, {items.length} позиций, с фото: {found.posts.filter(p => p.photos.length).length}.</p>
           <ul className="max-h-56 overflow-y-auto rounded-2xl bg-sand p-3 text-sm space-y-1">
             {items.slice(0, 50).map((i, n) => <li key={n}>{i.name} — {money(i.salePrice || i.price)}</li>)}
           </ul>

@@ -38,10 +38,10 @@ function titleFrom(lines) {
   const first = clean(lines[0] || '');
   const sentence = first.split(/(?<=[.!?])\s/)[0].replace(/[.!?]+$/, '');
   const short = sentence.replace(/\s+(для (детей|тех|возраста|малышей)|детям|от \d).*$/i, '').replace(/[,;:]+$/, '');
-  return (short.length >= 4 ? short : sentence).slice(0, 90);
+  return (short.length >= 4 ? short : sentence).replace(/[\s,]+арт$/i, '').slice(0, 90);
 }
 
-export function parsePost({ text = '', links = [], date = Date.now() }) {
+export function parsePost({ text = '', links = [], date = Date.now(), title = '' }) {
   const body = text.split(/А ещё в тему|А ещ[её] в тему/i)[0];
   const lines = body.split('\n').map(l => l.trim()).filter(Boolean);
   const saleEnd = saleEndOf(body, date);
@@ -63,33 +63,95 @@ export function parsePost({ text = '', links = [], date = Date.now() }) {
   // Одна игрушка.
   const priceMatch = body.match(/(?:💰|цена|narxi?)\D{0,12}(\d[\d  .]{2,})/i) || body.match(/(\d[\d  .]{3,})\s*(?:сум|so[‘'’]?m)/i);
   const price = priceMatch ? number(priceMatch[1]) : 0;
-  const botId = links.map(u => u.match(/startapp=(p-[\w-]+)/)?.[1]).find(Boolean) || '';
+  const botId = botIdOf(links);
   const sku = skuOf(body) || (/^p-KN\d+$/i.test(botId) ? botId.slice(2).toUpperCase() : '');
   if (!(price >= 1000)) return [];
 
   const ruStart = lines.findIndex(l => l.includes('🇷🇺'));
   const ru = (ruStart >= 0 ? lines.slice(ruStart) : lines).map(l => l.replace('🇷🇺', '').trim()).filter(l => l && !/^[💰📍👉📞🛍🔥]/u.test(l));
-  const name = titleFrom(ru);
+  const name = clean(title).slice(0, 90) || titleFrom(ru);
   if (!name) return [];
   const where = lines.find(l => l.includes('📍')) || '';
   return [{ name, sku, botId, price, salePrice: null, saleEnd: '', branches: branchesIn(where), ...ageOf(body), benefit: clean(ru[1] || '').slice(0, 160), soldOut: SOLD_OUT.test(body) }];
 }
 
-/* Сообщение из result.json (Telegram Desktop) или из Bot API → { id, date, text, links }. */
+/* Новый формат постов («rich message»): текст и фото лежат в блоках.
+   В экспорте и в Bot API он устроен почти одинаково. */
+function plain(t) {
+  if (typeof t === 'string') return t;
+  if (Array.isArray(t)) return t.map(plain).join('');
+  return t ? plain(t.text ?? t.alternative_text ?? '') : '';
+}
+
+function richContent(blocks) {
+  const lines = [], links = [], photos = [];
+  const linksIn = t => {
+    if (Array.isArray(t)) return t.forEach(linksIn);
+    if (!t || typeof t !== 'object') return;
+    const url = t.href || t.url;
+    if (url) links.push({ url, label: plain(t.text) });
+    linksIn(t.text);
+  };
+  const walk = block => {
+    if (!block) return;
+    if (block.type === 'photo' && block.photo) photos.push(block.photo);
+    for (const t of [block.summary, block.text]) if (t) { const s = plain(t); if (s) lines.push(s); linksIn(t); }
+    // slideshow/collage: в экспорте items, в Bot API blocks; у списка — items с blocks.
+    for (const child of [...(block.items || []), ...(block.blocks || [])]) walk(child);
+  };
+  (blocks || []).forEach(walk);
+  return { text: lines.join('\n'), links, photos };
+}
+
+/* Сообщение из result.json (Telegram Desktop) → { id, date, text, links }. */
 export function fromExport(m) {
+  const date = m.date_unixtime ? Number(m.date_unixtime) * 1000 : Date.parse(m.date);
+  if (m.rich_message) {
+    const { text, links, photos } = richContent(m.rich_message.blocks);
+    return { id: m.id, date, text, links: links.map(l => l.url), photos: photos.filter(p => typeof p === 'string') };
+  }
   const parts = Array.isArray(m.text) ? m.text : [m.text || ''];
   return {
     id: m.id,
-    date: m.date_unixtime ? Number(m.date_unixtime) * 1000 : Date.parse(m.date),
+    date,
     text: parts.map(p => (typeof p === 'string' ? p : p.text)).join(''),
-    links: parts.filter(p => typeof p === 'object').map(p => p.href || (p.type === 'link' ? p.text : '')).filter(Boolean)
+    links: parts.filter(p => typeof p === 'object').map(p => p.href || (p.type === 'link' ? p.text : '')).filter(Boolean),
+    photos: m.photo ? [m.photo] : []
   };
 }
+
+/* Названия игрушек из ссылок «А ещё в тему»: в самом посте названия может не быть. */
+export function catalogNames(messages) {
+  const names = new Map();
+  for (const m of messages) {
+    const links = m.rich_message ? richContent(m.rich_message.blocks).links
+      : (Array.isArray(m.text) ? m.text : []).filter(p => p.href).map(p => ({ url: p.href, label: p.text }));
+    for (const { url, label } of links) {
+      const botId = url.match(/startapp=(p-[\w-]+)/)?.[1];
+      const name = clean(label || '').replace(/\s*(?:арт\.?)\s*[A-ZА-Я0-9/-]+\s*$/i, '');
+      if (botId && name && !/каталог|katalog/i.test(name)) names.set(botId, name.slice(0, 90));
+    }
+  }
+  return names;
+}
+
+/* В распродаже фото идут по порядку товаров: если их поровну, у каждого своё, иначе берётся первое. */
+export const photosFor = (photos, items) => (items > 1 && photos.length === items ? photos : photos.slice(0, 1));
+
+export const botIdOf = links => links.map(u => u.match(/startapp=(p-[\w-]+)/)?.[1]).find(Boolean) || '';
+
+/* Пост из Bot API (вебхук). photos — по списку размеров на каждое фото. */
 export function fromBot(post) {
+  const date = post.date * 1000;
+  if (post.rich_message) {
+    const { text, links, photos } = richContent(post.rich_message.blocks);
+    return { id: post.message_id, date, text, links: links.map(l => l.url), photos };
+  }
   const text = post.caption || post.text || '';
   const entities = post.caption_entities || post.entities || [];
   return {
-    id: post.message_id, date: post.date * 1000, text,
-    links: entities.map(e => e.url || (e.type === 'url' ? text.slice(e.offset, e.offset + e.length) : '')).filter(Boolean)
+    id: post.message_id, date, text,
+    links: entities.map(e => e.url || (e.type === 'url' ? text.slice(e.offset, e.offset + e.length) : '')).filter(Boolean),
+    photos: post.photo ? [post.photo] : []
   };
 }

@@ -17,8 +17,8 @@ export async function bot(method, body) {
 }
 
 /* Самое большое фото, которое помещается в документ базы. */
-export async function photoOf(post) {
-  const sizes = (post.photo || []).filter(s => (s.file_size || 0) < 650000).sort((a, b) => b.width - a.width);
+export async function photoOf(photo) {
+  const sizes = (photo || []).filter(s => (s.file_size || 0) < 650000).sort((a, b) => b.width - a.width);
   if (!sizes.length) return '';
   const file = await bot('getFile', { file_id: sizes[0].file_id });
   const res = await fetch(`https://api.telegram.org/file/bot${token()}/${file.file_path}`);

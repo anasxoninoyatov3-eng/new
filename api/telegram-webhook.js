@@ -3,7 +3,7 @@ import { importPost } from '../server/import.js';
 import { route } from '../server/http.js';
 import { HttpError, db } from '../server/store.js';
 import { channel, hasToken, photoOf, webhookSecret } from '../server/telegram.js';
-import { fromBot } from '../src/tgParse.js';
+import { fromBot, parsePost, photosFor } from '../src/tgParse.js';
 
 export default route({
   async POST(req) {
@@ -18,9 +18,9 @@ export default route({
       return {};
     }
     const message = fromBot(post);
-    if (!message.text || !post.photo) return {};
+    if (!message.text || !message.photos.length) return {};
     // Ошибка здесь вернёт 500, и Telegram пришлёт пост ещё раз.
-    const { saved } = await importPost(message, { photo: await photoOf(post) });
+    const { saved } = await importPost(message, { photos: await Promise.all(photosFor(message.photos, parsePost(message).length).map(photoOf)) });
     await note(saved.length ? `сохранено: ${saved.join(', ')}` : 'товаров в посте не найдено');
     return {};
   }
