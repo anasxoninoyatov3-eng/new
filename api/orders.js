@@ -1,7 +1,6 @@
 import { prepareCatalog, readCatalog, saveProduct } from '../server/catalog.js';
 import { requireAdmin, route, session } from '../server/http.js';
 import { HttpError, db } from '../server/store.js';
-import { cardOf } from '../src/card.js';
 import { STATUSES, branchHas, buildOrder, stockChange } from '../src/orders.js';
 import { BRANCHES, available, normalize, stockTotal } from '../src/products.js';
 
@@ -57,7 +56,7 @@ export default route({
     const order = {
       ...buildOrder({
         lines, method, branch, address, channel: body.channel === 'quick' ? 'quick' : 'cart',
-        customer: { name: text(body.customer?.name, 80), phone, card: user ? cardOf(user.id) : '' }
+        customer: { name: text(body.customer?.name, 80), phone }
       }),
       owner: user?.id || ''
     };

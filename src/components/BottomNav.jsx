@@ -1,15 +1,16 @@
-import { House, LayoutGrid, QrCode, ShoppingCart } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { House, LayoutGrid, ShoppingCart, User } from 'lucide-react';
 import { useLang } from '../i18n.jsx';
 import { useCart } from '../state/cart.jsx';
 
-export default function BottomNav({ onAccount }) {
+export default function BottomNav() {
   const { t } = useLang();
   const { count, setOpen } = useCart();
   const item = 'flex flex-col items-center justify-center gap-0.5 h-16 text-[11px] font-extrabold active:bg-sand';
   return (
     <nav className="md:hidden fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 bg-white border-t border-line pb-[env(safe-area-inset-bottom)]" aria-label={t('Основная навигация', 'Asosiy menyu')}>
-      <a className={item} href="#top"><House className="w-6 h-6" />{t('Главная', 'Bosh sahifa')}</a>
-      <a className={item} href="#ages"><LayoutGrid className="w-6 h-6" />{t('Каталог', 'Katalog')}</a>
+      <Link className={item} to="/#top"><House className="w-6 h-6" />{t('Главная', 'Bosh sahifa')}</Link>
+      <Link className={item} to="/#ages"><LayoutGrid className="w-6 h-6" />{t('Каталог', 'Katalog')}</Link>
       <button type="button" className={item} onClick={() => setOpen(true)}>
         <span className="relative">
           <ShoppingCart className="w-6 h-6" />
@@ -17,7 +18,7 @@ export default function BottomNav({ onAccount }) {
         </span>
         {t('Корзина', 'Savat')}
       </button>
-      <button type="button" className={item} onClick={onAccount}><QrCode className="w-6 h-6" />{t('QR-карта', 'QR-karta')}</button>
+      <Link className={item} to="/account"><User className="w-6 h-6" />{t('Профиль', 'Profil')}</Link>
     </nav>
   );
 }

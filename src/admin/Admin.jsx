@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { ClipboardList, LayoutDashboard, Package, Send } from 'lucide-react';
 import { api } from '../api.js';
 import { useOrders, useProducts } from '../db.js';
@@ -31,7 +32,7 @@ function Panel() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="flex items-center gap-2 font-display font-extrabold text-2xl"><Mascot className="w-10 h-10" />Kinderin CRM</h1>
         <div className="flex gap-2">
-          <a className="btn-plain px-4 py-2" href="/#top" onClick={e => { if (location.pathname === '/') { e.preventDefault(); location.hash = 'top'; } }}>Открыть сайт</a>
+          <Link className="btn-plain px-4 py-2" to="/">Открыть сайт</Link>
           <button type="button" className="btn-plain px-4 py-2" onClick={logout}>Выйти</button>
         </div>
       </div>
@@ -58,7 +59,7 @@ function Gate({ children }) {
       <Mascot className="w-20 h-20 mx-auto" />
       <h1 className="font-display font-extrabold text-2xl">Панель менеджера</h1>
       {children}
-      <a className="block text-sm font-bold underline" href="/">На сайт</a>
+      <Link className="block text-sm font-bold underline" to="/">На сайт</Link>
     </div>
   );
 }

@@ -8,7 +8,7 @@ export default function Orders({ orders, run }) {
   const [search, setSearch] = useState('');
   const [busy, setBusy] = useState('');
   const query = search.trim().toLowerCase();
-  const list = orders.filter(o => !query || `${o.id} ${o.customer.name} ${o.customer.phone} ${o.customer.card}`.toLowerCase().includes(query));
+  const list = orders.filter(o => !query || `${o.id} ${o.customer.name} ${o.customer.phone}`.toLowerCase().includes(query));
 
   const move = async (order, status) => {
     setBusy(order.id);
@@ -31,7 +31,7 @@ export default function Orders({ orders, run }) {
                     <p className="flex justify-between gap-2 font-extrabold"><span>{o.id}</span><span>{money(o.total)}</span></p>
                     <p className="text-xs text-soft">{new Date(o.createdAt).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })} · {o.method === 'pickup' ? 'Самовывоз' : 'Доставка'} · {BRANCHES[o.branch]}{o.channel === 'quick' ? ' · 1 клик' : ''}</p>
                     <ul className="mt-2">{o.items.map(i => <li key={i.id}>{i.qty} × {i.name} <span className="text-soft">({i.sku})</span></li>)}</ul>
-                    <p className="mt-2 font-bold">{o.customer.name || 'Без имени'}{o.customer.card && <span className="text-soft"> · {o.customer.card}</span>}</p>
+                    <p className="mt-2 font-bold">{o.customer.name || 'Без имени'}</p>
                     <a className="inline-flex items-center gap-1 underline" href={`tel:${o.customer.phone.replace(/\s/g, '')}`}><Phone className="w-3.5 h-3.5" />{o.customer.phone}</a>
                     {o.address && <p className="text-soft">{o.address}</p>}
                     <div className="mt-3 flex flex-wrap gap-1.5">

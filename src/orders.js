@@ -42,7 +42,6 @@ export function receipt(o) {
     '',
     o.method === 'pickup' ? `Самовывоз: ${BRANCHES[o.branch]}` : `Доставка по Ташкенту: ${o.address}\nСобирает филиал: ${BRANCHES[o.branch]}`,
     `Клиент: ${o.customer.name || 'без имени'}, ${o.customer.phone}`,
-    o.customer.card ? `Карта: ${o.customer.card}` : null,
     o.channel === 'quick' ? 'Быстрый заказ: перезвонить и уточнить детали' : null
   ].filter(x => x !== null).join('\n');
 }

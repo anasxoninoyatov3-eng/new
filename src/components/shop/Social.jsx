@@ -28,7 +28,7 @@ export default function Social() {
   const googleBox = useRef(null);
   const signIn = useRef(null);
 
-  // Токен провайдера проверяет сервер, и только после этого выдаётся карта.
+  // Токен провайдера проверяет сервер, и только после этого вход считается выполненным.
   signIn.current = async (provider, token) => {
     setError('');
     try {

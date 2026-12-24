@@ -15,7 +15,7 @@ function localApi() {
     const handler = routes[url.pathname.slice(1)];
     if (!handler) return next();
     let body = '';
-    req.on('data', chunk => { body += chunk; if (body.length > 1_200_000) req.destroy(); });
+    req.on('data', chunk => { body += chunk; if (body.length > 4_500_000) req.destroy(); });
     req.on('end', () => {
       try { req.body = body ? JSON.parse(body) : {}; } catch { req.body = {}; }
       req.query = Object.fromEntries(url.searchParams);

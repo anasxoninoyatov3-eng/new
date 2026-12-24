@@ -1,6 +1,5 @@
 import { createContext, useContext, useState } from 'react';
 import { SESSION_KEY as KEY, api } from '../api.js';
-import { cardOf } from '../card.js';
 
 const Ctx = createContext(null);
 
@@ -14,13 +13,12 @@ export function CustomerProvider({ children }) {
   const [customer, setCustomer] = useState(() => {
     try {
       const saved = JSON.parse(localStorage.getItem(KEY));
-      // Карты без подтверждённого входа (старый демо-вход и вход по номеру) не действуют.
+      // Неподтверждённый вход (старый демо-вход и вход по номеру) не действует.
       return saved?.verified ? saved : null;
     } catch { return null; }
   });
-  // id — то, по чему выдаётся карта: 'google:…' или 'tg:…'.
-  const login = ({ id, name = '', phone = '', username = '', session = '', admin = false }) => {
-    const next = { name, phone, username, session, admin, verified: true, card: cardOf(id) };
+  const login = ({ name = '', phone = '', username = '', session = '', admin = false }) => {
+    const next = { name, phone, username, session, admin, verified: true };
     localStorage.setItem(KEY, JSON.stringify(next));
     setCustomer(next);
   };
