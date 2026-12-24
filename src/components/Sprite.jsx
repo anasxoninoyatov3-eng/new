@@ -2,27 +2,24 @@ export default function Sprite() {
   return (
     <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true">
   <defs>
-    <radialGradient id="peel" cx="36%" cy="30%" r="76%">
-      <stop offset="0" stopColor="#FFB42E"/>
-      <stop offset=".35" stopColor="#FF9E1B"/>
-      <stop offset=".78" stopColor="#FF7200"/>
-      <stop offset="1" stopColor="#FF5500"/>
+    <radialGradient id="peel" cx="40%" cy="30%" r="74%">
+      <stop offset="0" stopColor="#FF9D1C"/>
+      <stop offset=".45" stopColor="#FF8A06"/>
+      <stop offset=".82" stopColor="#FB7300"/>
+      <stop offset="1" stopColor="#EE6100"/>
     </radialGradient>
   </defs>
+  {/* Мандаринка как на логотипе магазина: хвостик справа сверху, лицо слегка наклонено. */}
   <symbol id="mandarin" viewBox="0 0 200 200">
-    <circle cx="100" cy="111" r="84" fill="url(#peel)"/>
-    <ellipse cx="68" cy="64" rx="26" ry="15" transform="rotate(-36 68 64)" fill="#fff" opacity=".2"/>
-    <path d="M100 30C92 24 83 24 73 30c9-1 13-4 16-9-7-2-12-7-14-13 10 1 17 5 20 10 0-7 2-12 7-16 4 6 5 11 3 16 5-5 12-9 22-9-3 7-9 11-16 13 3 4 8 7 15 7-10 6-19 5-26 1z" fill="#009E3C"/>
-    <path d="M100 32c-1-6 0-12 3-16" fill="none" stroke="#006B29" strokeWidth="3.5" strokeLinecap="round"/>
-    <path d="M58 80q9-6 18-3M124 77q9-3 18 3" fill="none" stroke="#D75400" strokeWidth="3.5" strokeLinecap="round" opacity=".55"/>
-    <ellipse cx="69" cy="102" rx="10" ry="11.5" fill="#1F1A17"/>
-    <ellipse cx="131" cy="102" rx="10" ry="11.5" fill="#1F1A17"/>
-    <circle cx="72.5" cy="97.5" r="3.6" fill="#fff"/><circle cx="134.5" cy="97.5" r="3.6" fill="#fff"/>
-    <circle cx="66.5" cy="106" r="1.6" fill="#fff"/><circle cx="128.5" cy="106" r="1.6" fill="#fff"/>
-    <ellipse cx="50" cy="122" rx="13" ry="7" fill="#FF3D00" opacity=".22"/><ellipse cx="150" cy="122" rx="13" ry="7" fill="#FF3D00" opacity=".22"/>
-    <g fill="#B84300" opacity=".65"><circle cx="45" cy="119" r="2"/><circle cx="53" cy="124" r="2"/><circle cx="57" cy="117" r="1.6"/><circle cx="155" cy="119" r="2"/><circle cx="147" cy="124" r="2"/><circle cx="143" cy="117" r="1.6"/></g>
-    <path d="M84 118q16 4 32 0c-1 14-8 21-16 21s-15-7-16-21z" fill="#3B1606"/>
-    <path d="M91 134q9-8 18 0c-5 5-13 5-18 0z" fill="#FF7A7A"/>
+    <circle cx="100" cy="111" r="85" fill="url(#peel)"/>
+    <path d="M103 31l14-4-6-11 12 7 6-13 4 13 14-4-9 10 11 7-16-2-7 7-7-7z" fill="#079A43" stroke="#079A43" strokeWidth="3" strokeLinejoin="round"/>
+    <path d="M68 73q7-6 15-4M114 60q8-4 14 1" fill="none" stroke="#C95500" strokeWidth="3.5" strokeLinecap="round" opacity=".7"/>
+    <ellipse cx="79" cy="91" rx="7" ry="8" transform="rotate(-16 79 91)" fill="#1F140E"/>
+    <ellipse cx="112" cy="81" rx="7" ry="8" transform="rotate(-16 112 81)" fill="#1F140E"/>
+    <circle cx="81" cy="87.5" r="2.4" fill="#fff"/><circle cx="114" cy="77.5" r="2.4" fill="#fff"/>
+    <path d="M90 99q11 1 21-6c0 9-4 14-9 15s-11-2-12-9z" fill="#3B1606"/>
+    <path d="M97 106q5-5 10-2c-3 4-7 4-10 2z" fill="#FF6F61"/>
+    <g fill="#D65A00" opacity=".65"><circle cx="61" cy="105" r="1.7"/><circle cx="69" cy="108" r="1.7"/><circle cx="64" cy="112" r="1.5"/><circle cx="127" cy="86" r="1.7"/><circle cx="135" cy="85" r="1.7"/><circle cx="132" cy="92" r="1.5"/></g>
   </symbol>
   <symbol id="i-send" viewBox="0 0 24 24"><path d="M21 4 3 11l6 2.5L11.500 20l3-4.500 4.500 3z"/><path d="M9 13.500 21 4"/></symbol>
   <symbol id="i-gift" viewBox="0 0 24 24"><rect x="3.500" y="9" width="17" height="11.500" rx="2.500"/><path d="M2.500 9h19M12 9v11.500M12 9C9 9 6.500 7.500 7.500 5.200 9 2.800 12 6 12 9zm0 0c3 0 5.500-1.500 4.500-3.800C15 2.800 12 6 12 9z"/></symbol>
