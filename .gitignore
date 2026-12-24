@@ -3,3 +3,5 @@ dist
 .env
 .env.local
 .data
+*firebase-adminsdk*.json
+*service-account*.json

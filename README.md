@@ -8,11 +8,14 @@ npm run dev
 Сайт: http://localhost:5173 · Панель: http://localhost:5173/admin
 Локально товары и заказы лежат в `.data/db.json`.
 
-## Хостинг (Vercel)
-1. Проект → **Storage → Create Database → Upstash (Redis)** → Connect к проекту.
-2. **Deployments → ⋯ → Redeploy.**
+## Хостинг (Vercel + Firebase)
+1. console.firebase.google.com → проект → **Firestore Database → Create database** → режим **production**.
+2. **Project settings → Service accounts → Generate new private key** — скачается JSON-файл.
+3. Vercel → проект → **Environment Variables**: имя `FIREBASE_SERVICE_ACCOUNT`, значение — весь текст файла.
+4. **Deployments → ⋯ → Redeploy.**
 
-Без базы заказы не принимаются: покупатель видит просьбу позвонить.
+JSON-файл даёт полный доступ к базе: не кладите его в проект и никому не отправляйте.
+Без переменной заказы не принимаются: покупатель видит просьбу позвонить.
 
 ## Вход
 Google и Telegram, Client ID лежат в `src/authIds.js`. Разрешите адрес сайта:

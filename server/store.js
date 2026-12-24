@@ -1,21 +1,91 @@
-/* База сайта. На Vercel — Upstash Redis (Storage → Upstash), на компьютере — файл .data/db.json. */
+/* База сайта. На Vercel — Firebase Firestore (переменная FIREBASE_SERVICE_ACCOUNT), на компьютере — .data/db.json. */
+import { createHash, createSign, randomUUID } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-
-/* Vercel может добавить к именам переменных свой префикс, например STORAGE_KV_REST_API_URL. */
-const find = (...names) => Object.entries(process.env).find(([key, value]) => value && names.some(n => key === n || key.endsWith(`_${n}`)))?.[1];
-const url = () => find('KV_REST_API_URL', 'UPSTASH_REDIS_REST_URL');
-const token = () => find('KV_REST_API_TOKEN', 'UPSTASH_REDIS_REST_TOKEN');
 
 export class HttpError extends Error {
   constructor(status, code) { super(code); this.status = status; this.code = code; }
 }
-export const hasStore = () => !!(url() && token()) || !process.env.VERCEL;
 
-async function redis(...command) {
-  const res = await fetch(url(), { method: 'POST', headers: { Authorization: `Bearer ${token()}` }, body: JSON.stringify(command) });
+/* Ключ сервисного аккаунта — секрет: только в настройках хостинга, не в коде и не в чатах. */
+function account() {
+  try {
+    const key = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT);
+    return key.project_id && key.client_email && key.private_key ? key : null;
+  } catch { return null; }
+}
+export const hasStore = () => !!account() || !process.env.VERCEL;
+
+let cached = { token: '', until: 0 };
+async function accessToken(key) {
+  if (cached.until > Date.now()) return cached.token;
+  const now = Math.floor(Date.now() / 1000);
+  const part = o => Buffer.from(JSON.stringify(o)).toString('base64url');
+  const unsigned = `${part({ alg: 'RS256', typ: 'JWT' })}.${part({ iss: key.client_email, scope: 'https://www.googleapis.com/auth/datastore', aud: 'https://oauth2.googleapis.com/token', iat: now, exp: now + 3600 })}`;
+  const assertion = `${unsigned}.${createSign('RSA-SHA256').update(unsigned).sign(key.private_key, 'base64url')}`;
+  const res = await fetch('https://oauth2.googleapis.com/token', { method: 'POST', body: new URLSearchParams({ grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer', assertion }) });
   const data = await res.json();
-  if (!res.ok || data.error) throw new Error(data.error || `redis ${res.status}`);
-  return data.result;
+  if (!res.ok) throw new Error(`firebase auth: ${data.error_description || data.error}`);
+  cached = { token: data.access_token, until: Date.now() + (data.expires_in - 60) * 1000 };
+  return cached.token;
+}
+
+async function rest(key, path, { method = 'GET', body } = {}) {
+  const res = await fetch(`https://firestore.googleapis.com/v1/projects/${key.project_id}/databases/(default)/documents${path}`, {
+    method, body: body && JSON.stringify(body),
+    headers: { Authorization: `Bearer ${await accessToken(key)}`, 'Content-Type': 'application/json' }
+  });
+  if (res.status === 404 && method === 'GET') return null;
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(`firestore ${res.status}: ${data.error?.message}`);
+  return data;
+}
+
+/* Идентификаторы из запросов не должны менять путь документа. */
+const docId = id => (/^[\w:-]{1,200}$/.test(id) ? id : createHash('sha256').update(String(id)).digest('hex'));
+const lists = new Map();
+
+async function firestore(key, [op, name, ...args]) {
+  const kv = `/kv/${docId(name)}`;
+  const read = async path => {
+    const doc = await rest(key, path);
+    const until = Number(doc?.fields?.until?.integerValue || 0);
+    return doc && (!until || until > Date.now()) ? doc : null;
+  };
+  const write = (path, value, until = 0) => rest(key, path, { method: 'PATCH', body: { fields: { v: { stringValue: value }, until: { integerValue: String(until) } } } });
+  const item = () => `/${name}/${docId(args[0])}`;
+  // Метка версии позволяет не перечитывать весь список, пока он не менялся (бережёт лимит чтений).
+  const touch = () => write(`/kv/version:${name}`, randomUUID());
+
+  if (op === 'GET') return (await read(kv))?.fields.v?.stringValue ?? null;
+  if (op === 'SET') return write(kv, args[0], args[1] === 'EX' ? Date.now() + args[2] * 1000 : 0);
+  if (op === 'DEL') return rest(key, kv, { method: 'DELETE' });
+  if (op === 'HGET') return (await read(item()))?.fields.v.stringValue ?? null;
+  if (op === 'HSET') { await write(item(), args[1]); return touch(); }
+  if (op === 'HDEL') { await rest(key, item(), { method: 'DELETE' }); return touch(); }
+  if (op === 'HVALS') {
+    const version = (await read(`/kv/version:${name}`))?.fields.v.stringValue;
+    if (version && lists.get(name)?.version === version) return lists.get(name).values;
+    const values = [];
+    let page = '';
+    do {
+      const data = await rest(key, `/${name}?pageSize=300${page && `&pageToken=${encodeURIComponent(page)}`}`);
+      values.push(...(data?.documents || []).map(d => d.fields.v.stringValue));
+      page = data?.nextPageToken || '';
+    } while (page);
+    lists.set(name, { version, values });
+    return values;
+  }
+  if (op === 'INCR') {
+    // Firestore сам не удаляет просроченное: старый счётчик убираем перед увеличением.
+    const old = await rest(key, kv);
+    const until = Number(old?.fields?.until?.integerValue || 0);
+    if (until && until <= Date.now()) await rest(key, kv, { method: 'DELETE' });
+    const document = `projects/${key.project_id}/databases/(default)/documents${kv}`;
+    const data = await rest(key, ':commit', { method: 'POST', body: { writes: [{ transform: { document, fieldTransforms: [{ fieldPath: 'n', increment: { integerValue: '1' } }] } }] } });
+    return Number(data.writeResults[0].transformResults[0].integerValue);
+  }
+  if (op === 'EXPIRE') return rest(key, `${kv}?updateMask.fieldPaths=until`, { method: 'PATCH', body: { fields: { until: { integerValue: String(Date.now() + args[0] * 1000) } } } });
+  throw new Error(`unknown ${op}`);
 }
 
 const FILE = '.data/db.json';
@@ -39,7 +109,8 @@ function local([op, key, ...args]) {
 }
 
 export async function db(...command) {
-  if (url() && token()) return redis(...command);
+  const key = account();
+  if (key) return firestore(key, command);
   // Без базы на хостинге заказ принимать нельзя: он бы пропал.
   if (process.env.VERCEL) throw new HttpError(503, 'nodb');
   return local(command);
