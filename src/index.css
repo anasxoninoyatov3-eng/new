@@ -1,0 +1,39 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer components {
+    .btn { @apply inline-flex items-center justify-center gap-2 rounded-2xl font-display font-semibold leading-tight border-b-4 transition active:translate-y-0.5 active:border-b-2 text-center; }
+    .btn-primary { @apply btn bg-mandarin hover:bg-mandarin-hover text-white border-mandarin-deep; }
+    .btn-leaf { @apply btn bg-white hover:bg-leaf-tint text-leaf-deep border-2 border-b-4 border-leaf; }
+    .btn-plain { @apply btn bg-white hover:bg-sand text-ink border-2 border-b-4 border-line; }
+    .card { @apply bg-white border border-line rounded-[28px] shadow-toy; }
+    .h2 { @apply font-display font-bold text-3xl sm:text-4xl lg:text-[44px] leading-[1.08] tracking-tight; }
+  }
+
+html { scroll-behavior: smooth; }
+  .hours { display: none; }
+  @media (min-width: 640px) and (max-width: 1023px), (min-width: 1140px) { .hours { display: inline-flex; } }
+  section[id] { scroll-margin-top: 88px; }
+  .ico { width: 1.25em; height: 1.25em; flex: none; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  a:focus-visible, button:focus-visible, input:focus-visible + span { outline: 3px solid #1F1A17; outline-offset: 3px; }
+  .no-bar { scrollbar-width: none; }
+  .no-bar::-webkit-scrollbar { display: none; }
+  dialog::backdrop { background: rgba(60,34,12,.45); }
+  body:has(dialog[open]) { overflow: hidden; }
+  @keyframes bob { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-7px) } }
+  .bob { animation: bob 4.5s ease-in-out infinite; }
+  .bob-late { animation: bob 5.5s ease-in-out -2s infinite; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .bob, .bob-late { animation: none; } }
+
+@layer components {
+  .field { @apply w-full rounded-2xl border-2 border-line bg-white px-4 py-2.5 font-semibold focus:border-mandarin focus:outline-none; }
+}
+
+/* На телефоне любое окно — шторка снизу. */
+@media (max-width: 767px) {
+  dialog.sheet { width: 100%; max-width: 100%; height: auto; max-height: 92dvh; margin: auto 0 0; border-radius: 28px 28px 0 0; overscroll-behavior: contain; }
+  dialog.sheet[open] { animation: sheet-up .32s cubic-bezier(.2, .8, .2, 1); }
+}
+@keyframes sheet-up { from { transform: translateY(100%); } to { transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) { dialog.sheet[open] { animation: none; } }

@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>kinderin — магазины игрушек в Ташкенте с доставкой за 60 минут</title>
+<meta name="description" content="Игрушки по возрасту и бюджету. Проверка перед оплатой, доставка по Ташкенту за 60 минут, заказ через Telegram-каталог.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='55' r='42' fill='%23FF6B00'/%3E%3Cpath d='M50 4l6 9 13-3-9 10H40L31 10l13 3z' fill='%23009E3C'/%3E%3Ccircle cx='37' cy='50' r='5' fill='%231F1A17'/%3E%3Ccircle cx='63' cy='50' r='5' fill='%231F1A17'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@700&family=Manrope:wght@400;500;600;700;800&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: { extend: {
+      colors: {
+        milk: '#FFFDF9', sand: '#FFF4E6', line: '#F0E4D4', ink: '#1F1A17', soft: '#645A52',
+        mandarin: { DEFAULT: '#FF6B00', hover: '#E65C00', deep: '#CC5200', tint: '#FFF0E0' },
+        leaf: { DEFAULT: '#009E3C', deep: '#007A2E', tint: '#EBF8F0' }
+      },
+      fontFamily: {
+        display: ['Nunito', 'system-ui', 'sans-serif'],
+        logo: ['Fredoka', 'system-ui', 'sans-serif'],
+        sans: ['Manrope', 'system-ui', 'sans-serif']
+      },
+      boxShadow: {
+        toy: '0 1px 0 #F0E4D4, 0 14px 30px -18px rgba(120,70,20,.35)',
+        lift: '0 2px 0 #F0E4D4, 0 26px 46px -22px rgba(120,70,20,.42)'
+      }
+    } }
+  };
+</script>
+<style type="text/tailwindcss">
+  @layer components {
+    .btn { @apply inline-flex items-center justify-center gap-2 rounded-2xl font-display font-semibold leading-tight border-b-4 transition active:translate-y-0.5 active:border-b-2 text-center; }
+    .btn-primary { @apply btn bg-mandarin hover:bg-mandarin-hover text-white border-mandarin-deep; }
+    .btn-leaf { @apply btn bg-white hover:bg-leaf-tint text-leaf-deep border-2 border-b-4 border-leaf; }
+    .btn-plain { @apply btn bg-white hover:bg-sand text-ink border-2 border-b-4 border-line; }
+    .card { @apply bg-white border border-line rounded-[28px] shadow-toy; }
+    .h2 { @apply font-display font-bold text-3xl sm:text-4xl lg:text-[44px] leading-[1.08] tracking-tight; }
+  }
+</style>
+<style>
+  html { scroll-behavior: smooth; }
+  .hours { display: none; }
+  @media (min-width: 640px) and (max-width: 1023px), (min-width: 1140px) { .hours { display: inline-flex; } }
+  section[id] { scroll-margin-top: 88px; }
+  .ico { width: 1.25em; height: 1.25em; flex: none; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  a:focus-visible, button:focus-visible, input:focus-visible + span { outline: 3px solid #1F1A17; outline-offset: 3px; }
+  .no-bar { scrollbar-width: none; }
+  .no-bar::-webkit-scrollbar { display: none; }
+  dialog::backdrop { background: rgba(60,34,12,.45); }
+  body:has(dialog[open]) { overflow: hidden; }
+  @keyframes bob { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-7px) } }
+  .bob { animation: bob 4.5s ease-in-out infinite; }
+  .bob-late { animation: bob 5.5s ease-in-out -2s infinite; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .bob, .bob-late { animation: none; } }
+</style>
+</head>
+<body class="bg-milk text-ink font-sans antialiased pb-24 md:pb-0">
+
+<!-- Shared SVG: mascot and icons -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <radialGradient id="peel" cx="36%" cy="30%" r="76%">
+      <stop offset="0" stop-color="#FFB42E"/>
+      <stop offset=".35" stop-color="#FF9E1B"/>
+      <stop offset=".78" stop-color="#FF7200"/>
+      <stop offset="1" stop-color="#FF5500"/>
+    </radialGradient>
+  </defs>
+  <symbol id="mandarin" viewBox="0 0 200 200">
+    <circle cx="100" cy="111" r="84" fill="url(#peel)"/>
+    <ellipse cx="68" cy="64" rx="26" ry="15" transform="rotate(-36 68 64)" fill="#fff" opacity=".2"/>
+    <path d="M100 30C92 24 83 24 73 30c9-1 13-4 16-9-7-2-12-7-14-13 10 1 17 5 20 10 0-7 2-12 7-16 4 6 5 11 3 16 5-5 12-9 22-9-3 7-9 11-16 13 3 4 8 7 15 7-10 6-19 5-26 1z" fill="#009E3C"/>
+    <path d="M100 32c-1-6 0-12 3-16" fill="none" stroke="#006B29" stroke-width="3.5" stroke-linecap="round"/>
+    <path d="M58 80q9-6 18-3M124 77q9-3 18 3" fill="none" stroke="#D75400" stroke-width="3.5" stroke-linecap="round" opacity=".55"/>
+    <ellipse cx="69" cy="102" rx="10" ry="11.5" fill="#1F1A17"/>
+    <ellipse cx="131" cy="102" rx="10" ry="11.5" fill="#1F1A17"/>
+    <circle cx="72.5" cy="97.5" r="3.6" fill="#fff"/><circle cx="134.5" cy="97.5" r="3.6" fill="#fff"/>
+    <circle cx="66.5" cy="106" r="1.6" fill="#fff"/><circle cx="128.5" cy="106" r="1.6" fill="#fff"/>
+    <ellipse cx="50" cy="122" rx="13" ry="7" fill="#FF3D00" opacity=".22"/><ellipse cx="150" cy="122" rx="13" ry="7" fill="#FF3D00" opacity=".22"/>
+    <g fill="#B84300" opacity=".65"><circle cx="45" cy="119" r="2"/><circle cx="53" cy="124" r="2"/><circle cx="57" cy="117" r="1.6"/><circle cx="155" cy="119" r="2"/><circle cx="147" cy="124" r="2"/><circle cx="143" cy="117" r="1.6"/></g>
+    <path d="M84 118q16 4 32 0c-1 14-8 21-16 21s-15-7-16-21z" fill="#3B1606"/>
+    <path d="M91 134q9-8 18 0c-5 5-13 5-18 0z" fill="#FF7A7A"/>
+  </symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M21 4 3 11l6 2.5L11.500 20l3-4.500 4.500 3z"/><path d="M9 13.500 21 4"/></symbol>
+  <symbol id="i-gift" viewBox="0 0 24 24"><rect x="3.500" y="9" width="17" height="11.500" rx="2.500"/><path d="M2.500 9h19M12 9v11.500M12 9C9 9 6.500 7.500 7.500 5.200 9 2.800 12 6 12 9zm0 0c3 0 5.500-1.500 4.500-3.800C15 2.800 12 6 12 9z"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.500 2"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M4.500 12.500l5 5 10-11"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4.500 6v6c0 4.500 3 7.500 7.500 9 4.500-1.500 7.500-4.500 7.500-9V6z"/><path d="M8.500 12l2.500 2.500 4.500-5"/></symbol>
+  <symbol id="i-wallet" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M3 10h18M16 15h1.500M7 6l8-3 1.500 3"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M6.500 3.500h3l1.500 4.500-2 1.500a12 12 0 0 0 5.500 5.500l1.500-2 4.500 1.500v3a2.500 2.500 0 0 1-2.700 2.500C10 19.500 4.500 14 4 6.200a2.500 2.500 0 0 1 2.500-2.700z"/></symbol>
+  <symbol id="i-insta" viewBox="0 0 24 24"><rect x="3.500" y="3.500" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17 7h.01"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-7-6-7-11.500a7 7 0 0 1 14 0C19 15 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+</svg>
+
+<!-- ============ HEADER ============ -->
+<header class="sticky top-0 z-40 bg-milk border-b border-line">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 h-[72px] flex items-center justify-between gap-4">
+    <a href="#top" class="flex items-center gap-2 shrink-0" aria-label="kinderin, на главную">
+      <svg class="w-11 h-11" aria-hidden="true"><use href="#mandarin"/></svg>
+      <span class="logo-word text-[32px]"></span>
+    </a>
+    <nav class="hidden lg:flex items-center gap-5 xl:gap-7 font-display font-semibold text-[17px]" aria-label="Разделы">
+      <a class="hover:text-mandarin" href="#hits">Хиты продаж</a>
+      <a class="hover:text-mandarin" href="#ages" data-jump-ages>По возрасту</a>
+      <a class="hover:text-mandarin" href="#quiz">30-сек подбор</a>
+      <a class="hover:text-mandarin" href="#stores">Магазины в Ташкенте</a>
+    </nav>
+    <div class="flex items-center gap-3">
+      <span class="hours items-center gap-1.5 rounded-full bg-leaf-tint text-leaf-deep text-sm font-bold px-3 py-1.5 whitespace-nowrap">
+        <svg class="ico"><use href="#i-clock"/></svg>09:00 – 22:00
+      </span>
+      <a class="btn-primary px-4 sm:px-5 py-2.5 text-[15px] sm:text-base whitespace-nowrap" href="https://t.me/Kinderin_bot?startapp=tg" target="_blank" rel="noopener">Открыть каталог</a>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+
+<!-- ============ HERO ============ -->
+<section class="relative overflow-hidden bg-gradient-to-b from-milk to-sand">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 py-10 lg:py-16 grid lg:grid-cols-[1.05fr_.95fr] gap-12 lg:gap-10 items-center">
+    <div>
+      <p class="inline-flex items-center gap-2 rounded-full bg-leaf text-white text-[13px] sm:text-sm font-bold px-4 py-2">
+        Сеть магазинов игрушек в Ташкенте • Доставка за 60 минут
+      </p>
+      <h1 class="font-display font-bold tracking-tight leading-[1.02] text-[42px] sm:text-6xl xl:text-[72px] mt-5">
+        Игрушки, от которых у детей <span class="relative inline-block text-mandarin">горят глаза
+          <svg class="absolute left-0 -bottom-2 w-full h-3" viewBox="0 0 200 12" preserveAspectRatio="none" aria-hidden="true"><path d="M3 8.500Q60 2 110 6t87-2" fill="none" stroke="#009E3C" stroke-width="4" stroke-linecap="round"/></svg>
+        </span>
+      </h1>
+      <p class="mt-6 text-lg sm:text-xl text-soft max-w-xl leading-relaxed">
+        Подберите идеальный подарок по возрасту и бюджету за 1 минуту. Оригинальные бренды, проверка перед оплатой и быстрый заказ через Telegram-каталог.
+      </p>
+      <div class="mt-8 flex flex-col sm:flex-row sm:flex-wrap gap-3">
+        <a class="btn-primary px-6 py-4 text-lg sm:whitespace-nowrap" href="https://t.me/Kinderin_bot?startapp=tg" target="_blank" rel="noopener"><svg class="ico"><use href="#i-send"/></svg>Перейти в каталог в Telegram</a>
+        <button type="button" class="btn-leaf px-6 py-4 text-lg sm:whitespace-nowrap" data-open-quiz><svg class="ico"><use href="#i-gift"/></svg>Подобрать подарок за 30 сек</button>
+      </div>
+      <ul class="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold">
+        <li class="flex items-center gap-1.5"><svg class="ico text-leaf"><use href="#i-check"/></svg>Без установки приложений</li>
+        <li class="flex items-center gap-1.5"><svg class="ico text-leaf"><use href="#i-check"/></svg>Ежедневно 09:00 – 22:00</li>
+      </ul>
+    </div>
+
+    <!-- Showcase -->
+    <div id="hits" class="relative w-full max-w-[520px] mx-auto pt-28 scroll-mt-24">
+      <svg class="bob absolute top-0 right-6 sm:right-10 w-32 h-32 sm:w-36 sm:h-36" aria-hidden="true"><use href="#mandarin"/></svg>
+      <article class="card relative p-4 sm:p-5">
+        <div class="flex items-center gap-3 whitespace-nowrap">
+          <span class="rounded-full bg-mandarin text-white font-display font-semibold px-3.5 py-1">Новинка</span>
+          <span class="flex items-center gap-1.5 text-sm font-bold text-leaf-deep"><i class="w-2 h-2 rounded-full bg-leaf"></i>В наличии</span>
+        </div>
+        <div class="relative mt-3">
+          <div class="rounded-3xl bg-mandarin-tint aspect-[16/10] flex items-center justify-center" data-art="tablet"></div>
+          <span class="bob absolute -right-3 sm:-right-10 -bottom-3 z-10 card !rounded-2xl !shadow-lift flex items-center gap-2 px-3.5 py-2.5 text-sm font-extrabold">
+        <svg class="ico text-mandarin !w-6 !h-6"><use href="#i-wallet"/></svg>Оплата при получении
+      </span>
+        </div>
+        <div class="mt-4">
+          <div>
+            <h2 class="font-display font-bold text-xl sm:text-2xl leading-tight">Планшет для рисования 12″ со стилусом</h2>
+            <p class="text-sm text-soft mt-1">3–12 лет • Альфраганус, Паркент</p>
+          </div>
+          <p class="font-display font-extrabold text-2xl mt-2 whitespace-nowrap">45 000 сум</p>
+        </div>
+        <a class="btn-primary w-full mt-4 py-3" href="https://t.me/Kinderin_bot/catalog?startapp=p-KN0738" target="_blank" rel="noopener">Заказать в боте<svg class="ico"><use href="#i-arrow"/></svg></a>
+      </article>
+
+      <span class="bob-late absolute -left-1 sm:-left-8 top-14 z-10 card !rounded-2xl !shadow-lift flex items-center gap-2 px-3.5 py-2.5 text-sm font-extrabold">
+        <svg class="ico text-leaf !w-6 !h-6"><use href="#i-shield"/></svg>100% оригинал
+      </span>
+      <div class="mt-4">
+        <p class="text-sm font-bold text-soft mb-2">Популярные разделы</p>
+        <div class="grid grid-cols-4 gap-2" id="miniCats"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SALE ============ -->
+<section id="sale" class="bg-mandarin-tint border-y border-line" hidden>
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 py-14">
+    <h2 class="h2">Распродажа: скидки до <span class="text-mandarin">40%</span></h2>
+    <p class="mt-3 text-lg text-soft max-w-2xl">Скажите в магазине «видел акцию в Telegram-канале» — продавец применит эту цену.</p>
+    <ul class="mt-8 grid md:grid-cols-2 lg:grid-cols-3 gap-4" id="saleList"></ul>
+    <a class="btn-primary mt-7 px-6 py-3.5" href="https://t.me/Kinderin_bot/catalog?startapp=outlet" target="_blank" rel="noopener">Вся распродажа в каталоге<svg class="ico"><use href="#i-arrow"/></svg></a>
+  </div>
+</section>
+
+<!-- ============ CATALOG PREVIEW ============ -->
+<section id="ages" class="mx-auto max-w-7xl px-4 sm:px-6 py-16 lg:py-24">
+  <h2 class="h2">Подбор по возрасту</h2>
+  <p class="mt-3 text-lg text-soft max-w-2xl">Выберите, сколько лет ребёнку, и посмотрите, новинки с наших полок. Полный каталог — в нашем Telegram-боте.</p>
+  <div class="no-bar mt-7 -mx-4 px-4 sm:mx-0 sm:px-0 flex gap-2.5 overflow-x-auto pt-1 pb-2" id="ageTabs" role="group" aria-label="Фильтр по возрасту"></div>
+  <p class="sr-only" aria-live="polite" id="gridStatus"></p>
+  <div class="mt-5 grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5" id="grid"></div>
+  <p class="mt-5 text-sm text-soft">Цены и наличие — по публикациям нашего Telegram-канала. Перед визитом проверьте в боте @Kinderin_bot.</p>
+</section>
+
+<!-- ============ QUIZ ============ -->
+<section id="quiz" class="bg-sand border-y border-line">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 py-16 lg:py-20 grid lg:grid-cols-[.7fr_1.3fr] gap-8 lg:gap-12 items-start">
+    <div>
+      <h2 class="h2">Помощник выбора подарка</h2>
+      <p class="mt-4 text-lg text-soft">Три коротких вопроса — и вы увидите игрушку, которая подходит по возрасту, бюджету и интересам.</p>
+      <svg class="bob hidden lg:block w-44 h-44 mt-8" aria-hidden="true"><use href="#mandarin"/></svg>
+    </div>
+    <div class="card p-5 sm:p-8" id="quizInline"></div>
+  </div>
+</section>
+
+<!-- ============ BENTO ============ -->
+<section class="mx-auto max-w-7xl px-4 sm:px-6 py-16 lg:py-24">
+  <h2 class="h2 max-w-2xl">Почему родители Ташкента выбирают <span class="text-mandarin">kinder</span><span class="text-leaf">in</span></h2>
+  <div class="mt-9 grid md:grid-cols-12 gap-5">
+
+    <article class="md:col-span-7 rounded-[32px] bg-mandarin-tint border border-line p-7 sm:p-9 flex flex-col sm:flex-row gap-6 sm:items-end overflow-hidden">
+      <div class="flex-1">
+        <h3 class="font-display font-bold text-2xl sm:text-3xl leading-tight">Проверка игрушки до оплаты</h3>
+        <p class="mt-3 text-soft leading-relaxed">Откройте коробку в магазине или при курьере: посчитайте детали, включите звук, проверьте батарейки. Платите, когда всё в порядке.</p>
+      </div>
+      <svg class="w-44 sm:w-52 shrink-0 self-center" viewBox="0 0 200 180" aria-hidden="true">
+        <path d="M34 80h132v84a8 8 0 0 1-8 8H42a8 8 0 0 1-8-8z" fill="#FF9E1B"/>
+        <path d="M100 80h66v84a8 8 0 0 1-8 8h-58z" fill="#FF6B00"/>
+        <path d="M34 80 14 50l64-10 22 40zM166 80l20-30-64-10-22 40z" fill="#FFB84D"/>
+        <circle cx="100" cy="62" r="28" fill="url(#peel)"/>
+        <circle cx="91" cy="59" r="3.500" fill="#1F1A17"/><circle cx="109" cy="59" r="3.500" fill="#1F1A17"/>
+        <path d="M93 68q7 7 14 0" fill="none" stroke="#1F1A17" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="100" cy="126" r="24" fill="#009E3C"/>
+        <path d="M89 126l8 8 15-16" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </article>
+
+    <article class="md:col-span-5 rounded-[32px] bg-leaf-tint border border-line p-7 sm:p-9">
+      <p class="font-display font-bold text-leaf-deep leading-none"><span class="text-7xl sm:text-8xl">60</span> <span class="text-2xl">минут</span></p>
+      <h3 class="font-display font-bold text-2xl mt-4">Экспресс-доставка по Ташкенту</h3>
+      <p class="mt-2 text-soft leading-relaxed">Привезём в день заказа за 60 минут. Удобно, когда праздник уже вечером, а подарка ещё нет.</p>
+    </article>
+
+    <article class="md:col-span-5 card p-7 sm:p-9 flex flex-col">
+      <h3 class="font-display font-bold text-2xl">Удобный каталог в Telegram</h3>
+      <p class="mt-2 text-soft leading-relaxed">Актуальные цены и наличие без установки лишних приложений.</p>
+      <div class="mt-5 rounded-3xl bg-sand p-4 space-y-2 text-sm font-semibold" aria-label="Пример переписки с ботом">
+        <p class="w-fit ml-auto rounded-2xl rounded-br-md bg-leaf-deep text-white px-3.5 py-2">Пожарная машина XJ-BLOCK есть?</p>
+        <p class="w-fit rounded-2xl rounded-bl-md bg-white px-3.5 py-2">Да, во всех трёх магазинах</p>
+      </div>
+      <a class="mt-5 inline-flex items-center gap-2 font-display font-semibold text-mandarin-deep hover:underline" href="https://t.me/Kinderin_bot?startapp=tg" target="_blank" rel="noopener">@Kinderin_bot<svg class="ico"><use href="#i-arrow"/></svg></a>
+    </article>
+
+    <article class="md:col-span-7 rounded-[32px] bg-white border border-line shadow-toy p-7 sm:p-9 flex flex-col sm:flex-row gap-6 items-start sm:items-center">
+      <svg class="w-32 h-32 shrink-0" aria-hidden="true"><use href="#mandarin"/></svg>
+      <div>
+        <h3 class="font-display font-bold text-2xl sm:text-3xl leading-tight">Помощь консультанта за 2 минуты</h3>
+        <p class="mt-3 text-soft leading-relaxed">Подскажем, что точно понравится ребёнку на день рождения или праздник. Напишите возраст, бюджет и чем он увлекается.</p>
+        <a class="btn-leaf mt-5 px-5 py-3" href="https://t.me/Kinderin_bot?startapp=tg" target="_blank" rel="noopener">Спросить консультанта</a>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- ============ STORES ============ -->
+<section id="stores" class="mx-auto max-w-7xl px-4 sm:px-6 pb-16 lg:pb-24">
+  <div class="card overflow-hidden grid lg:grid-cols-2">
+    <div class="p-7 sm:p-11">
+      <h2 class="h2">Наши магазины в Ташкенте</h2>
+      <p class="mt-4 text-soft text-lg">Приходите посмотреть и потрогать игрушки вживую или заберите заказ самовывозом.</p>
+      <ul class="mt-6 divide-y divide-line border-y border-line">
+        <li class="py-4 flex items-start gap-3">
+          <svg class="ico text-mandarin !w-6 !h-6 mt-0.5"><use href="#i-pin"/></svg>
+          <div class="flex-1 min-w-0">
+            <p class="flex flex-wrap items-center gap-x-3 gap-y-1"><span class="font-display font-extrabold text-xl">Чимган</span><span class="rounded-full bg-leaf-tint text-leaf-deep text-xs font-extrabold px-2.5 py-1">Открыт до 22:00</span></p>
+            <p class="text-sm text-soft mt-1">Atlas Chimgan, ул. Тимура Малика, 3А · 1 этаж</p>
+          </div>
+          <a class="btn-plain px-3.5 py-2 text-sm shrink-0" href="https://yandex.uz/maps/?text=%D0%A2%D0%B0%D1%88%D0%BA%D0%B5%D0%BD%D1%82%2C%20Atlas%20Chimgan%2C%20%D1%83%D0%BB%D0%B8%D1%86%D0%B0%20%D0%A2%D0%B8%D0%BC%D1%83%D1%80%D0%B0%20%D0%9C%D0%B0%D0%BB%D0%B8%D0%BA%D0%B0%2C%203%D0%90" target="_blank" rel="noopener" aria-label="Маршрут: Чимган">Маршрут</a>
+        </li>
+        <li class="py-4 flex items-start gap-3">
+          <svg class="ico text-mandarin !w-6 !h-6 mt-0.5"><use href="#i-pin"/></svg>
+          <div class="flex-1 min-w-0">
+            <p class="flex flex-wrap items-center gap-x-3 gap-y-1"><span class="font-display font-extrabold text-xl">Альфраганус</span><span class="rounded-full bg-leaf-tint text-leaf-deep text-xs font-extrabold px-2.5 py-1">Открыт до 22:00</span></p>
+            <p class="text-sm text-soft mt-1">Alfraganus, Кушкуприк, 30 · 2 этаж, у детской площадки</p>
+          </div>
+          <a class="btn-plain px-3.5 py-2 text-sm shrink-0" href="https://yandex.uz/maps/?text=%D0%A2%D0%B0%D1%88%D0%BA%D0%B5%D0%BD%D1%82%2C%20Alfraganus%2C%20%D0%9A%D1%83%D1%88%D0%BA%D1%83%D0%BF%D1%80%D0%B8%D0%BA%2C%2030" target="_blank" rel="noopener" aria-label="Маршрут: Альфраганус">Маршрут</a>
+        </li>
+        <li class="py-4 flex items-start gap-3">
+          <svg class="ico text-mandarin !w-6 !h-6 mt-0.5"><use href="#i-pin"/></svg>
+          <div class="flex-1 min-w-0">
+            <p class="flex flex-wrap items-center gap-x-3 gap-y-1"><span class="font-display font-extrabold text-xl">Паркент</span><span class="rounded-full bg-leaf-tint text-leaf-deep text-xs font-extrabold px-2.5 py-1">Открыт до 18:00</span></p>
+            <p class="text-sm text-soft mt-1">Паркентский базар · магазин 234</p>
+          </div>
+          <a class="btn-plain px-3.5 py-2 text-sm shrink-0" href="https://yandex.uz/maps/?text=%D0%A2%D0%B0%D1%88%D0%BA%D0%B5%D0%BD%D1%82%2C%20%D0%9F%D0%B0%D1%80%D0%BA%D0%B5%D0%BD%D1%82%D1%81%D0%BA%D0%B8%D0%B9%20%D0%B1%D0%B0%D0%B7%D0%B0%D1%80" target="_blank" rel="noopener" aria-label="Маршрут: Паркент">Маршрут</a>
+        </li>
+      </ul>
+
+      <h3 class="mt-6 font-display font-extrabold text-lg">Также в других городах</h3>
+      <ul class="mt-2 space-y-2 text-sm">
+        <li><b>Наманган:</b> ул. Хотира, 42А · <a class="font-bold whitespace-nowrap hover:text-mandarin underline" href="tel:+998916836313">+998 91 683 63 13</a></li>
+        <li><b>Коканд:</b> магазин и оптовые продажи, адрес по телефону <a class="font-bold whitespace-nowrap hover:text-mandarin underline" href="tel:+998908590303">+998 90 859 03 03</a></li>
+      </ul>
+
+      <div class="mt-6 flex flex-wrap gap-x-7 gap-y-3 font-bold">
+        <a class="flex items-center gap-2 hover:text-mandarin" href="tel:+998998906565"><svg class="ico text-mandarin !w-6 !h-6"><use href="#i-phone"/></svg>+998 99 890 65 65</a>
+        <a class="flex items-center gap-2 hover:text-mandarin" href="https://www.instagram.com/magazin_kinderin/" target="_blank" rel="noopener"><svg class="ico text-mandarin !w-6 !h-6"><use href="#i-insta"/></svg>@magazin_kinderin</a>
+      </div>
+      <div class="mt-7 flex flex-col sm:flex-row sm:flex-wrap gap-3">
+        <a class="btn-primary px-6 py-3.5 whitespace-nowrap" href="https://t.me/Kinderin_bot?startapp=tg" target="_blank" rel="noopener"><svg class="ico"><use href="#i-send"/></svg>Открыть Telegram-бот</a>
+        <a class="btn-plain px-6 py-3.5 whitespace-nowrap" href="tel:+998998906565">Позвонить в магазин</a>
+      </div>
+    </div>
+    <div class="bg-mandarin-tint flex items-center justify-center p-6 min-h-[280px]">
+      <svg class="w-full max-w-md" viewBox="0 0 400 300" role="img" aria-label="Витрина магазина игрушек kinderin">
+        <rect x="40" y="70" width="320" height="210" rx="14" fill="#fff" stroke="#F0E4D4" stroke-width="3"/>
+        <rect x="90" y="36" width="220" height="62" rx="20" fill="#FFFDF9" stroke="#F0E4D4" stroke-width="3"/>
+        <text x="200" y="80" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="38" letter-spacing="-1" fill="#FF6B00">kinder<tspan fill="#009E3C">in</tspan></text>
+        <path d="M34 108h332v24q-20.750 22-41.500 0-20.750 22-41.500 0-20.750 22-41.500 0-20.750 22-41.500 0-20.750 22-41.500 0-20.750 22-41.500 0-20.750 22-41.500 0-20.750 22-41.500 0z" fill="#FF6B00"/>
+        <path d="M75.500 108H117v24q-20.750 22-41.500 0zm83 0H200v24q-20.750 22-41.500 0zm83 0H283v24q-20.750 22-41.500 0zm83 0H366v24q-20.750 22-41.500 0z" fill="#FFB84D"/>
+        <rect x="62" y="164" width="164" height="94" rx="12" fill="#FFF4E6"/>
+        <circle cx="100" cy="228" r="26" fill="url(#peel)"/>
+        <circle cx="92" cy="224" r="3" fill="#1F1A17"/><circle cx="108" cy="224" r="3" fill="#1F1A17"/><path d="M94 233q6 6 12 0" fill="none" stroke="#1F1A17" stroke-width="2.500" stroke-linecap="round"/>
+        <rect x="138" y="224" width="32" height="32" rx="5" fill="#009E3C"/><rect x="172" y="224" width="32" height="32" rx="5" fill="#FFC94D"/><rect x="155" y="192" width="32" height="32" rx="5" fill="#FF6B00"/>
+        <rect x="250" y="166" width="86" height="114" rx="12" fill="#009E3C"/>
+        <rect x="264" y="180" width="58" height="50" rx="8" fill="#EBF8F0"/>
+        <circle cx="320" cy="248" r="5" fill="#FFF4E6"/>
+        <path d="M14 282h372" stroke="#1F1A17" stroke-width="4" stroke-linecap="round"/>
+      </svg>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="bg-sand border-t border-line">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 py-12 flex flex-col md:flex-row md:items-center md:justify-between gap-7">
+    <div>
+      <div class="flex items-center gap-2">
+        <svg class="w-12 h-12" aria-hidden="true"><use href="#mandarin"/></svg>
+        <span class="logo-word text-[38px]"></span>
+      </div>
+      <p class="mt-2 text-soft">Магазины игрушек в Ташкенте, офлайн и онлайн.</p>
+    </div>
+    <div class="flex flex-wrap gap-x-6 gap-y-2 font-bold">
+      <a class="hover:text-mandarin" href="tel:+998998906565">+998 99 890 65 65</a>
+      <a class="hover:text-mandarin" href="https://www.instagram.com/magazin_kinderin/" target="_blank" rel="noopener">Instagram</a>
+      <a class="hover:text-mandarin" href="https://t.me/Kinderin_bot?startapp=tg" target="_blank" rel="noopener">Telegram-бот</a>
+    </div>
+  </div>
+</footer>
+
+<!-- Sticky mobile CTA -->
+<div class="md:hidden fixed inset-x-0 bottom-0 z-40 bg-white border-t border-line px-3 pt-3 flex gap-2.5" style="padding-bottom:calc(.75rem + env(safe-area-inset-bottom))">
+  <button type="button" class="btn-leaf px-4 py-3" data-open-quiz><svg class="ico"><use href="#i-gift"/></svg>Подбор</button>
+  <a class="btn-primary flex-1 py-3 text-lg" href="https://t.me/Kinderin_bot?startapp=tg" target="_blank" rel="noopener"><svg class="ico"><use href="#i-send"/></svg>Открыть каталог</a>
+</div>
+
+<!-- Quiz modal -->
+<dialog id="quizModal" class="w-[min(680px,calc(100%-1.5rem))] max-h-[92dvh] rounded-[28px] p-0 bg-white text-ink" aria-labelledby="modalTitle">
+  <div class="p-5 sm:p-7">
+    <div class="flex items-center justify-between gap-3 mb-5">
+      <div class="flex items-center gap-2">
+        <svg class="w-11 h-11" aria-hidden="true"><use href="#mandarin"/></svg>
+        <h2 id="modalTitle" class="font-display font-bold text-2xl leading-tight">Подарок за 30 секунд</h2>
+      </div>
+      <button type="button" class="btn-plain w-11 h-11 shrink-0" id="closeQuiz" aria-label="Закрыть"><svg class="ico"><use href="#i-close"/></svg></button>
+    </div>
+    <div id="quizDialog"></div>
+  </div>
+</dialog>
+
+<script>
+const BOT = 'https://t.me/Kinderin_bot?startapp=tg';
+const CATALOG = 'https://t.me/Kinderin_bot/catalog?startapp=';
+
+/* ---------- toy illustrations (viewBox 240x180) ---------- */
+const svg = body => `<svg viewBox="0 0 240 180" class="w-full h-full" aria-hidden="true"><ellipse cx="120" cy="164" rx="88" ry="8" fill="#1F1A17" opacity=".08"/>${body}</svg>`;
+const eye = (x, y, r = 5) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#1F1A17"/><circle cx="${x + r * .35}" cy="${y - r * .35}" r="${r * .35}" fill="#fff"/>`;
+const wheel = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#1F1A17"/><circle cx="${x}" cy="${y}" r="${r * .45}" fill="#FFF4E6"/>`;
+
+const ART = {
+  tablet: svg(`<rect x="48" y="22" width="144" height="136" rx="18" fill="#FF6B00"/><rect x="60" y="34" width="120" height="102" rx="8" fill="#1F1A17"/>
+    <circle cx="96" cy="72" r="17" fill="none" stroke="#7CF0A4" stroke-width="4"/><path d="M74 118q22-26 40-6t44-20M130 56l16 18 16-18z" fill="none" stroke="#7CF0A4" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="120" cy="147" r="6" fill="#FFF4E6"/><path d="M204 40l-22 92" stroke="#009E3C" stroke-width="11" stroke-linecap="round"/>`),
+  blaster: svg(`<path d="M36 58h150q12 0 12 12v22q0 8-8 8h-62l-8 14h-20l-10 46H56l8-58H44q-8 0-8-8z" fill="#FFC94D"/>
+    <rect x="186" y="66" width="24" height="28" rx="6" fill="#FF6B00"/><path d="M58 74q20-12 36 0t36 0 36 0" fill="none" stroke="#CC8A00" stroke-width="4" stroke-linecap="round"/>
+    <path d="M108 102q-2 20 20 12" fill="none" stroke="#1F1A17" stroke-width="5" stroke-linecap="round"/><path d="M216 62l14-9M218 80h16M216 98l14 9" stroke="#009E3C" stroke-width="5" stroke-linecap="round"/>`),
+  ambulance: svg(`<rect x="36" y="52" width="116" height="82" rx="12" fill="#fff" stroke="#E5D3BC" stroke-width="3"/><path d="M152 72h28q8 0 12 8l16 26v28h-56z" fill="#fff" stroke="#E5D3BC" stroke-width="3"/>
+    <path d="M162 82h18l14 24h-32z" fill="#EBF8F0"/><path d="M84 66h20v18h18v20h-18v18H84v-18H66V84h18z" fill="#FF6B00"/><rect x="100" y="38" width="30" height="14" rx="6" fill="#009E3C"/>
+    ${wheel(72, 138, 21)}${wheel(172, 138, 21)}`),
+  monster: svg(`<path d="M76 92q-46-4-44-42M164 92q46-4 44-42" fill="none" stroke="#009E3C" stroke-width="18" stroke-linecap="round"/>
+    <path d="M70 162q-14-116 50-118 64 2 50 118z" fill="#00B848"/><path d="M84 52 72 24l28 18zM156 52l12-28-28 18z" fill="#FFC94D"/>
+    ${eye(102, 84, 9)}${eye(138, 84, 9)}<path d="M94 112q26 26 52 0z" fill="#1F1A17"/><path d="M104 113l6 9 6-8M126 114l6 9 6-10" fill="#fff"/>`),
+  cube: svg(`<rect x="62" y="34" width="116" height="124" rx="34" fill="#FFE1BD"/><rect x="72" y="44" width="96" height="104" rx="26" fill="#fff" opacity=".55"/>
+    <circle cx="100" cy="76" r="17" fill="#FF6B00"/><path d="M100 59q6-10 16-9-4 11-16 9z" fill="#009E3C"/><circle cx="142" cy="96" r="15" fill="#009E3C"/><circle cx="142" cy="96" r="8" fill="#B8F0C8"/>
+    <path d="M88 108q22 8 28 30-30 6-28-30z" fill="#FFC94D"/><circle cx="142" cy="130" r="9" fill="#FF5C5C"/><path d="M80 62q8-10 20-11" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/>`),
+  fire: svg(`<rect x="34" y="78" width="126" height="56" rx="8" fill="#FF5500"/><path d="M160 66h34q14 0 14 14v54h-48z" fill="#FF6B00"/><rect x="170" y="78" width="28" height="24" rx="5" fill="#FFF4E6"/>
+    <path d="M38 62 152 36M42 76 156 50M58 58l4 14M80 53l4 14M102 48l4 14M124 43l4 14" stroke="#1F1A17" stroke-width="4" stroke-linecap="round"/>
+    <g fill="#FFC94D"><rect x="46" y="92" width="28" height="22" rx="4"/><rect x="82" y="92" width="28" height="22" rx="4"/><rect x="118" y="92" width="28" height="22" rx="4"/></g>
+    <g fill="#FF8A3D"><circle cx="52" cy="76" r="6"/><circle cx="76" cy="76" r="6"/><circle cx="100" cy="76" r="6"/></g>${wheel(68, 138, 21)}${wheel(174, 138, 21)}`),
+  capsule: svg(`<path d="M64 92a56 58 0 0 1 112 0z" fill="#FF8FB1"/><path d="M64 98h112a56 58 0 0 1-112 0z" fill="#fff" stroke="#E5D3BC" stroke-width="3"/><rect x="60" y="88" width="120" height="14" rx="7" fill="#009E3C"/>
+    <path d="M92 70q6-20 26-26" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/>${eye(106, 122, 5)}${eye(134, 122, 5)}<path d="M112 134q8 7 16 0" fill="none" stroke="#1F1A17" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="44" cy="58" r="11" fill="#FFC94D"/><rect x="190" y="44" width="20" height="24" rx="5" fill="#FF6B00"/><circle cx="198" cy="124" r="9" fill="#009E3C"/>`),
+  croissant: svg(`<path d="M26 124q8-78 94-82 86 4 94 82-22 18-40-6-20 30-54 30t-54-30q-18 24-40 6z" fill="#F2A33C"/>
+    <path d="M66 62q-8 30 0 56M120 43v104M174 62q8 30 0 56" fill="none" stroke="#C9741B" stroke-width="5" stroke-linecap="round"/>
+    ${eye(102, 94, 6)}${eye(138, 94, 6)}<path d="M110 108q10 9 20 0" fill="none" stroke="#1F1A17" stroke-width="3" stroke-linecap="round"/>`)
+};
+
+/* ---------- data: ages list every bucket where the toy is suitable ---------- */
+const AGES = [['all', 'Все игрушки'], ['0', '0–2 года'], ['3', '3–5 лет'], ['6', '6–9 лет'], ['10', '10+ лет']];
+const INTERESTS = { art: 'Творчество', tech: 'Техника и логика', active: 'Активные игры' };
+const BUDGETS = { low: 'до 200 000 сум', mid: '200 000 – 500 000 сум', high: '500 000+ сум' };
+
+const SHOPS = { c: 'Чимган', a: 'Альфраганус', p: 'Паркент' };
+const shops = keys => [...keys].map(k => SHOPS[k]).join(', ');
+
+/* Из постов Telegram-канала. ages — только те группы, что входят в указанный в посте возраст. */
+const TOYS = [
+  { id: 'p-KN0738', art: 'tablet', name: 'Планшет для рисования 12″ со стилусом', price: 45000, badge: '3–12 лет', ages: ['3', '6', '10'], likes: ['art', 'tech'], shops: 'ap', benefit: 'Рисунки и буквы без черновиков по всему дому', bg: '#FFF4E6' },
+  { id: 'p-25050', art: 'fire', name: 'Конструктор XJ-BLOCK «Пожарная машина»', price: 75000, badge: '3+ лет', ages: ['3', '6', '10'], likes: ['tech', 'art'], shops: 'cap', benefit: 'Ребёнок сам собирает машину с фигурками пожарных', bg: '#FFF0E0' },
+  { id: 'p-30405', art: 'capsule', name: 'Капсула ZURU Mini Brands', price: 155000, badge: '3–8 лет', ages: ['3', '6'], likes: ['art'], shops: 'cap', benefit: 'Распаковка по слоям и миниатюры для кукольного дома', bg: '#FFF0E0' },
+  { id: 'p-30092', art: 'ambulance', name: 'Инерционная скорая помощь', price: 85000, badge: '3–8 лет', ages: ['3', '6'], likes: ['active', 'art'], shops: 'a', benefit: 'Сюжетные игры в доктора, без батареек', bg: '#EBF8F0' },
+  { id: 'p-29746', art: 'monster', name: 'Тянущийся монстр Гуджитсу Корраптагон', price: 60000, badge: '4–12 лет', ages: ['6', '10'], likes: ['active'], shops: 'cap', benefit: 'Тянется, скручивается и помогает выплеснуть энергию', bg: '#EBF8F0' },
+  { id: 'p-94213', art: 'blaster', name: 'Бластер со звуком и подсветкой', price: 50000, badge: '6–12 лет', ages: ['6', '10'], likes: ['active'], shops: 'cap', benefit: 'Для активных дворовых игр, без пулек', bg: '#FFF4E6' },
+  { id: 'p-30414', art: 'cube', name: 'Мягкий кубик-антистресс с фруктами', price: 25000, badge: '3–12 лет', ages: ['3', '6', '10'], likes: ['art'], shops: 'ca', benefit: 'Спокойная игра: занять руки и разглядывать', bg: '#FFF4E6' },
+  { id: 'p-30420', art: 'croissant', name: 'Сквиш-антистресс «Круассан»', price: 25000, badge: '3–12 лет', ages: ['3', '6', '10'], likes: ['art'], shops: 'p', benefit: 'Медленно расправляется, удобно брать в дорогу', bg: '#FFF0E0' }
+];
+
+/* Распродажа. end — последний день акции; после него позиция скрывается сама. */
+const SALE = [
+  ['2026-12-25', 'Радиоуправляемая «Формула 1» Макларен, арт. 39214', 740000, 444000, 'cap'],
+  ['2026-12-25', 'Metal Machines Monster Truck, арт. 6793', 585000, 351000, 'cap'],
+  ['2026-12-25', 'Конструктор «Конвертоплан V-22 Osprey», 460 деталей', 425000, 255000, 'ca'],
+  ['2026-12-24', 'Трек ZURU Metal Machines «Побег из паутины»', 900000, 540000, 'ca'],
+  ['2026-12-24', 'Пианино, арт. 328-26', 445000, 267000, 'cp'],
+  ['2026-12-24', 'Моделька Tank 300, арт. 53522-27A', 310000, 186000, 'ca']
+];
+
+const money = n => n.toLocaleString('ru-RU').replace(/\s/g, ' ') + ' сум';
+const budgetOf = n => n < 200000 ? 'low' : n <= 500000 ? 'mid' : 'high';
+const $ = (s, root = document) => root.querySelector(s);
+const $$ = (s, root = document) => [...root.querySelectorAll(s)];
+const orderLink = (cls, label, id) => `<a class="${cls}" href="${id ? CATALOG + id : BOT}" target="_blank" rel="noopener">${label}</a>`;
+
+/* ---------- wordmark: slightly bouncy letters ---------- */
+$$('.logo-word').forEach(el => {
+  const lift = [0, -.03, .02, -.02, .025, -.025, .01, -.02];
+  const tilt = [-3, 2, -1, 2, -2, 3, -2, 2];
+  el.className += ' font-logo font-bold leading-none tracking-[-0.035em] inline-flex';
+  el.setAttribute('role', 'img');
+  el.setAttribute('aria-label', 'kinderin');
+  el.innerHTML = [...'kinderin'].map((c, i) =>
+    `<span aria-hidden="true" class="${i < 6 ? 'text-mandarin' : 'text-leaf'}" style="transform:translateY(${lift[i]}em) rotate(${tilt[i]}deg)">${c}</span>`).join('');
+});
+
+$$('[data-art]').forEach(el => el.innerHTML = ART[el.dataset.art]);
+
+/* ---------- sale: hidden once the last day passes (Tashkent time) ---------- */
+const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tashkent' }).format(new Date());
+const live = SALE.filter(([end]) => end >= today);
+$('#sale').hidden = !live.length;
+$('#saleList').innerHTML = live.map(([end, name, was, now, where]) => `
+  <li class="card p-5 flex flex-col">
+    <p class="flex items-center gap-2 text-xs font-extrabold"><span class="rounded-full bg-mandarin text-white px-2.5 py-1">−${Math.round((1 - now / was) * 100)}%</span><span class="text-mandarin-deep">${end === today ? 'Последний день' : 'До ' + end.slice(8) + '.' + end.slice(5, 7)}</span></p>
+    <h3 class="mt-3 font-display font-extrabold text-lg leading-snug">${name}</h3>
+    <div class="mt-auto pt-3">
+      <p class="flex flex-wrap items-baseline gap-x-3"><span class="font-display font-extrabold text-2xl">${money(now)}</span><s class="text-sm text-soft"><span class="sr-only">Было </span>${money(was)}</s></p>
+      <p class="mt-1 text-xs font-bold text-leaf-deep">${shops(where)}</p>
+    </div>
+  </li>`).join('');
+
+/* ---------- catalog ---------- */
+function showAge(age) {
+  const list = TOYS.filter(t => age === 'all' || t.ages.includes(age));
+  $$('#ageTabs button').forEach(b => {
+    const on = b.dataset.age === age;
+    b.setAttribute('aria-pressed', on);
+    b.className = `${on ? 'btn-primary border-2 border-b-4' : 'btn-plain'} px-5 py-2.5 whitespace-nowrap`;
+  });
+  $('#grid').innerHTML = list.map(t => `
+    <article class="card p-3.5 flex flex-col transition hover:-translate-y-1 hover:shadow-lift">
+      <div class="relative rounded-[20px] aspect-[4/3] p-2" style="background:${t.bg}">
+        ${ART[t.art]}
+        <span class="absolute top-2.5 left-2.5 rounded-full bg-leaf text-white text-xs font-extrabold px-2.5 py-1">${t.badge}</span>
+      </div>
+      <div class="px-1.5 pt-3.5 flex flex-col flex-1">
+        <h3 class="font-display font-semibold text-xl leading-tight">${t.name}</h3>
+        <p class="mt-1.5 text-sm text-soft">${t.benefit}</p>
+        <div class="mt-auto pt-4 flex items-baseline justify-between gap-2 flex-wrap">
+          <p class="font-display font-bold text-[22px]">${money(t.price)}</p>
+          </div>
+        <p class="mt-1 flex items-start gap-1.5 text-xs font-bold text-leaf-deep"><i class="w-2 h-2 mt-1 shrink-0 rounded-full bg-leaf"></i>В наличии: ${shops(t.shops)}</p>
+        ${orderLink('btn-primary w-full mt-3 py-2.5', 'Заказать в боте', t.id)}
+      </div>
+    </article>`).join('') || `<div class="card p-7 sm:col-span-full text-center"><p class="font-display font-extrabold text-xl">Игрушки для малышей подберём лично</p><p class="mt-2 text-soft">Напишите возраст и бюджет — консультант предложит безопасные варианты.</p>${orderLink('btn-primary mt-4 px-5 py-3', 'Спросить в боте')}</div>`;
+  $('#gridStatus').textContent = `Показано игрушек: ${list.length}`;
+}
+$('#ageTabs').innerHTML = AGES.map(([k, label]) => `<button type="button" data-age="${k}">${label}</button>`).join('');
+$('#ageTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) showAge(b.dataset.age); });
+showAge('all');
+
+$('#miniCats').innerHTML = [['tablet', 'Рисование', 'all'], ['fire', 'Конструкторы', 'all'], ['ambulance', 'Машинки', 'all'], ['cube', 'Антистресс', 'all']]
+  .map(([art, label, age]) => `<a href="#ages" data-age="${age}" class="card !rounded-2xl p-1.5 text-center hover:-translate-y-0.5 transition min-w-0"><span class="block h-14">${ART[art]}</span><span class="block text-[11px] sm:text-xs font-bold truncate">${label}</span></a>`).join('');
+$('#miniCats').addEventListener('click', e => { const a = e.target.closest('a'); if (a) showAge(a.dataset.age); });
+
+/* ---------- gift finder ----------
+   Age is a hard filter (safety). Budget and interest only rank what is left. */
+function pick(age, budget, interest) {
+  const order = ['low', 'mid', 'high'];
+  const score = t => Math.abs(order.indexOf(budgetOf(t.price)) - order.indexOf(budget)) * 10
+    + (t.likes[0] === interest ? 0 : t.likes.includes(interest) ? 1 : 5);
+  return TOYS.filter(t => t.ages.includes(age)).sort((a, b) => score(a) - score(b) || a.price - b.price)[0];
+}
+
+function mountQuiz(el) {
+  const id = el.id;
+  const group = (key, title, options) => `
+    <fieldset class="mb-5">
+      <legend class="font-display font-semibold text-lg mb-2.5">${title}</legend>
+      <div class="flex flex-wrap gap-2">
+        ${options.map(([v, label]) => `<label class="cursor-pointer">
+          <input type="radio" class="peer sr-only" name="${id}-${key}" value="${v}">
+          <span class="block rounded-2xl border-2 border-b-4 border-line bg-white px-4 py-2 font-bold text-sm sm:text-[15px] peer-checked:bg-mandarin peer-checked:border-mandarin-deep peer-checked:text-white">${label}</span>
+        </label>`).join('')}
+      </div>
+    </fieldset>`;
+  el.innerHTML = `<form>
+      ${group('age', '1. Сколько лет ребёнку?', AGES.slice(1))}
+      ${group('budget', '2. Какой бюджет?', Object.entries(BUDGETS))}
+      ${group('interest', '3. Что ему нравится?', Object.entries(INTERESTS))}
+    </form>
+    <div aria-live="polite"></div>`;
+  const form = $('form', el), out = form.nextElementSibling;
+  const update = () => {
+    const [age, budget, interest] = ['age', 'budget', 'interest'].map(k => form.elements[`${id}-${k}`].value);
+    const left = [age, budget, interest].filter(v => !v).length;
+    if (left) {
+      out.innerHTML = `<p class="rounded-3xl border-2 border-dashed border-line p-5 text-center text-soft font-semibold">Осталось ответить: ${left} из 3</p>`;
+      return;
+    }
+    const t = pick(age, budget, interest);
+    if (!t) {
+      out.innerHTML = `<div class="rounded-3xl bg-leaf-tint p-5 text-center"><p class="font-display font-extrabold text-xl">Для этого возраста подберём лично</p><p class="mt-2 text-sm text-soft">Малышам важна безопасность, поэтому лучше спросить консультанта.</p>${orderLink('btn-primary mt-4 px-5 py-3', 'Спросить в @Kinderin_bot')}</div>`;
+      return;
+    }
+    const sameBudget = budgetOf(t.price) === budget, sameLike = t.likes.includes(interest);
+    const heading = sameBudget && sameLike ? 'Отличный вариант для вас' : 'Ближайший вариант по возрасту';
+    const note = !sameBudget ? 'В этом бюджете здесь пока нет варианта по возрасту — загляните в распродажу или спросите в боте.'
+      : !sameLike ? 'По интересу совпадение неполное — консультант в боте предложит другие.' : '';
+    out.innerHTML = `
+      <div class="rounded-3xl bg-leaf-tint p-4 sm:p-5 flex flex-col sm:flex-row gap-4 sm:items-center">
+        <div class="w-full sm:w-44 h-36 shrink-0 rounded-2xl bg-white p-2">${ART[t.art]}</div>
+        <div class="flex-1">
+          <p class="text-sm font-extrabold text-leaf-deep">${heading}</p>
+          <h3 class="font-display font-bold text-2xl leading-tight mt-0.5">${t.name}</h3>
+          <p class="text-sm text-soft mt-1">${t.badge} • ${t.benefit}</p>
+          <p class="font-display font-bold text-xl mt-2">${money(t.price)}</p>
+          ${note ? `<p class="text-xs font-semibold text-soft mt-1">${note}</p>` : ''}
+          ${orderLink('btn-primary mt-3 px-5 py-2.5 w-full sm:w-auto', 'Заказать в @Kinderin_bot', t.id)}
+        </div>
+      </div>`;
+  };
+  form.addEventListener('change', update);
+  update();
+}
+mountQuiz($('#quizInline'));
+mountQuiz($('#quizDialog'));
+
+const modal = $('#quizModal');
+$$('[data-open-quiz]').forEach(b => b.addEventListener('click', () => modal.showModal()));
+$('#closeQuiz').addEventListener('click', () => modal.close());
+modal.addEventListener('click', e => { if (e.target === modal) modal.close(); });
+</script>
+</body>
+</html>
