@@ -1,8 +1,7 @@
-/* Расчёты и правила заказов. Условия бонусов и промокоды — демонстрационные. */
+/* Расчёты и правила заказов. Условия бонусов — демонстрационные. */
 import { BRANCHES, money, nameOf, priceOf } from './products.js';
 
 export const RULES = { cashback: 0.05, maxBonusShare: 0.3, welcome: 25000 };
-export const PROMOS = { KINDER10: { percent: 10 }, PODAROK: { fixed: 30000, from: 200000 } };
 
 export const STATUSES = {
   new: ['Новый', 'Yangi'],
@@ -12,18 +11,11 @@ export const STATUSES = {
   cancelled: ['Отменён', 'Bekor qilindi']
 };
 
-export function discountFor(code, subtotal) {
-  const promo = PROMOS[code];
-  if (!promo || subtotal < (promo.from || 0)) return 0;
-  return promo.percent ? Math.round(subtotal * promo.percent / 100) : Math.min(promo.fixed, subtotal);
-}
-
-export function totals(lines, code, useBonus, balance) {
+export function totals(lines, useBonus, balance) {
   const subtotal = lines.reduce((sum, l) => sum + priceOf(l.product) * l.qty, 0);
-  const discount = discountFor(code, subtotal);
-  const bonusUsed = useBonus ? Math.max(0, Math.min(balance, Math.floor((subtotal - discount) * RULES.maxBonusShare))) : 0;
-  const total = subtotal - discount - bonusUsed;
-  return { subtotal, discount, bonusUsed, total, cashback: Math.round(total * RULES.cashback) };
+  const bonusUsed = useBonus ? Math.max(0, Math.min(balance, Math.floor(subtotal * RULES.maxBonusShare))) : 0;
+  const total = subtotal - bonusUsed;
+  return { subtotal, bonusUsed, total, cashback: Math.round(total * RULES.cashback) };
 }
 
 export const balanceOf = orders => RULES.welcome
@@ -35,13 +27,12 @@ export const branchHas = (branch, lines) => lines.every(l => (l.product.stock?.[
 export const fulfilmentBranch = lines => Object.keys(BRANCHES).find(k => branchHas(k, lines))
   || Object.keys(BRANCHES).sort((a, b) => lines.filter(l => l.product.stock?.[b] > 0).length - lines.filter(l => l.product.stock?.[a] > 0).length)[0];
 
-export function buildOrder({ lines, code = '', useBonus = false, balance = 0, customer, method, branch, address = '', channel = 'cart' }) {
-  const sums = totals(lines, code, useBonus, balance);
+export function buildOrder({ lines, useBonus = false, balance = 0, customer, method, branch, address = '', channel = 'cart' }) {
+  const sums = totals(lines, useBonus, balance);
   return {
     id: 'K-' + Date.now().toString(36).slice(-5).toUpperCase() + Math.floor(Math.random() * 90 + 10),
     createdAt: Date.now(), status: 'new', channel, customer, method, address,
     branch: branch || fulfilmentBranch(lines),
-    promo: sums.discount ? code : '',
     items: lines.map(l => ({ id: l.product.id, sku: l.product.sku, name: l.product.name, price: priceOf(l.product), qty: l.qty })),
     taken: null, ...sums
   };
@@ -55,7 +46,6 @@ export function receipt(o) {
     ...o.items.map(i => `${i.sku}  ${i.name}\n      ${i.qty} × ${money(i.price)} = ${money(i.qty * i.price)}`),
     '',
     `Товары: ${money(o.subtotal)}`,
-    o.discount ? `Промокод ${o.promo}: −${money(o.discount)}` : null,
     o.bonusUsed ? `Бонусы: −${money(o.bonusUsed)}` : null,
     `ИТОГО: ${money(o.total)}`,
     '',

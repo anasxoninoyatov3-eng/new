@@ -7,7 +7,7 @@ import { useCart } from '../../state/cart.jsx';
 import { formatPhone, useCustomer, validPhone } from '../../state/customer.jsx';
 import { placeOrder, useMyOrders } from '../../db.js';
 import { BRANCHES, BRANCH_INFO, available, money, nameOf, priceOf, stockTotal } from '../../products.js';
-import { PROMOS, balanceOf, branchHas, buildOrder, discountFor, totals } from '../../orders.js';
+import { balanceOf, branchHas, buildOrder, totals } from '../../orders.js';
 
 export default function CartDrawer({ products }) {
   const { t, lang } = useLang();
@@ -15,7 +15,6 @@ export default function CartDrawer({ products }) {
   const { customer } = useCustomer();
   const balance = balanceOf(useMyOrders(customer));
   const [form, setForm] = useState({ name: '', phone: '', method: 'delivery', branch: '', address: '' });
-  const [code, setCode] = useState('');
   const [useBonus, setUseBonus] = useState(false);
   const [order, setOrder] = useState(null);
   const [error, setError] = useState('');
@@ -24,8 +23,7 @@ export default function CartDrawer({ products }) {
   const lines = Object.entries(items)
     .map(([id, qty]) => { const product = products.find(p => p.id === id); return product && available(product) ? { product, qty: Math.min(qty, stockTotal(product)) } : null; })
     .filter(Boolean);
-  const promo = code.trim().toUpperCase();
-  const sums = totals(lines, promo, useBonus && !!customer, balance);
+  const sums = totals(lines, useBonus && !!customer, balance);
   const name = form.name || customer?.name || '';
   const phone = form.phone || customer?.phone || '';
   const set = key => e => setForm(f => ({ ...f, [key]: e.target.value }));
@@ -41,12 +39,12 @@ export default function CartDrawer({ products }) {
     setBusy(true);
     try {
       const next = buildOrder({
-        lines, code: promo, useBonus: useBonus && !!customer, balance,
+        lines, useBonus: useBonus && !!customer, balance,
         customer: { name: name.trim(), phone, card: customer?.card || '' },
         method: form.method, branch: form.method === 'pickup' ? form.branch : '', address: form.method === 'delivery' ? form.address.trim() : ''
       });
       setOrder(await placeOrder(next));
-      clear(); setError(''); setCode(''); setUseBonus(false);
+      clear(); setError(''); setUseBonus(false);
     } catch { setError(t('Не получилось отправить заказ. Попробуйте ещё раз.', 'Buyurtma yuborilmadi. Qayta urinib ko‘ring.')); }
     setBusy(false);
   };
@@ -110,16 +108,13 @@ export default function CartDrawer({ products }) {
           <div className="space-y-2">
             <input className="field" value={name} onChange={set('name')} placeholder={t('Ваше имя', 'Ismingiz')} />
             <input className="field" type="tel" value={phone} onChange={e => setForm(f => ({ ...f, phone: formatPhone(e.target.value) }))} placeholder="+998 __ ___ __ __" />
-            <input className="field uppercase" value={code} onChange={e => setCode(e.target.value)} placeholder={t('Промокод', 'Promokod')} />
-            {promo && <p className={`text-xs font-bold ${discountFor(promo, sums.subtotal) ? 'text-leaf-deep' : 'text-mandarin-deep'}`}>{discountFor(promo, sums.subtotal) ? t('Промокод применён', 'Promokod qo‘llandi') : PROMOS[promo]?.from ? t(`Действует от ${money(PROMOS[promo].from)}`, `${money(PROMOS[promo].from, 'uz')}dan boshlab`) : t('Такого промокода нет', 'Bunday promokod yo‘q')}</p>}
             {customer
               ? <label className="flex items-center gap-2 text-sm font-bold"><input type="checkbox" className="w-5 h-5 accent-[#009E3C]" checked={useBonus} onChange={e => setUseBonus(e.target.checked)} />{t('Списать бонусы', 'Bonuslarni ishlatish')} ({money(balance, lang)}, {t('до 30% чека', 'chekning 30% gacha')})</label>
-              : <p className="text-xs text-soft">{t('Войдите по номеру телефона, чтобы копить и тратить бонусы.', 'Bonus yig‘ish uchun telefon raqami bilan kiring.')}</p>}
+              : <p className="text-xs text-soft">{t('Войдите через Telegram или Google, чтобы копить и тратить бонусы.', 'Bonus yig‘ish uchun Telegram yoki Google orqali kiring.')}</p>}
           </div>
 
           <dl className="rounded-2xl bg-sand p-4 space-y-1 text-sm">
             <div className="flex justify-between"><dt>{t('Товары', 'Tovarlar')}</dt><dd className="font-bold">{money(sums.subtotal, lang)}</dd></div>
-            {sums.discount > 0 && <div className="flex justify-between text-leaf-deep"><dt>{t('Скидка', 'Chegirma')}</dt><dd>−{money(sums.discount, lang)}</dd></div>}
             {sums.bonusUsed > 0 && <div className="flex justify-between text-leaf-deep"><dt>{t('Бонусы', 'Bonuslar')}</dt><dd>−{money(sums.bonusUsed, lang)}</dd></div>}
             <div className="flex justify-between text-lg font-display font-extrabold"><dt>{t('Итого', 'Jami')}</dt><dd>{money(sums.total, lang)}</dd></div>
             {customer && <p className="text-xs text-soft">{t('Начислим после выполнения', 'Bajarilgach qo‘shiladi')}: +{money(sums.cashback, lang)}</p>}
