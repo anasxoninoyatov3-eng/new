@@ -12,6 +12,8 @@ import { useCart } from './state/cart.jsx';
 /* Переход по ссылке «/#раздел» прокручивает к разделу, обычный переход — наверх,
    а «назад» возвращает туда, где покупатель был. */
 const positions = new Map();
+// Позицию восстанавливаем сами, браузер не должен мешать.
+history.scrollRestoration = 'manual';
 function useScrollToHash() {
   const { pathname, hash, key } = useLocation();
   const type = useNavigationType();
@@ -24,10 +26,11 @@ function useScrollToHash() {
   }, [key]);
   useLayoutEffect(() => {
     // Старый адрес панели.
-    if (hash.startsWith('#/admin')) return navigate('/admin', { replace: true });
-    if (type === 'POP' && positions.has(key)) return window.scrollTo({ top: positions.get(key), behavior: 'instant' });
+    // Без return: в Chrome прокрутка возвращает обещание, а эффект принял бы его за функцию очистки.
     const target = hash && document.getElementById(hash.slice(1));
-    if (target) target.scrollIntoView();
+    if (hash.startsWith('#/admin')) navigate('/admin', { replace: true });
+    else if (type === 'POP' && positions.has(key)) window.scrollTo({ top: positions.get(key), behavior: 'instant' });
+    else if (target) target.scrollIntoView();
     else window.scrollTo({ top: 0, behavior: 'instant' });
   }, [pathname, hash, key]);
 }
