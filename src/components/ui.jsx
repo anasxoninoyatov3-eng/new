@@ -5,7 +5,8 @@ import { ART } from '../art.js';
 const ICONS = { arrow: ArrowRight, check: Check, clock: Clock, gift: Gift, insta: InstagramFallback, pin: MapPin, phone: Phone, send: Send, shield: ShieldCheck, bag: ShoppingBag, wallet: Wallet, close: X };
 
 export const Icon = ({ name, className = '' }) => { const C = ICONS[name]; return <C className={`ico ${className}`} aria-hidden="true" />; };
-export const Mascot = ({ className }) => <svg className={className} aria-hidden="true"><use href="#mandarin" /></svg>;
+/* Мандаринка из логотипа магазина: public/mascot.png. */
+export const Mascot = ({ className }) => <img className={`object-contain ${className || ''}`} src="/mascot.png" alt="" aria-hidden="true" />;
 export const Out = ({ href, className, children }) => <a className={className} href={href} target="_blank" rel="noopener">{children}</a>;
 
 export function ToyImage({ product }) {
