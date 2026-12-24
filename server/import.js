@@ -1,13 +1,12 @@
 /* Пост канала → товары в базе. Повторный или изменённый пост обновляет те же товары. */
 import { parsePost } from '../src/tgParse.js';
-import { prepareCatalog, readCatalog, saveProduct, savePhoto } from './catalog.js';
+import { readCatalog, saveProduct, savePhoto } from './catalog.js';
 
 const same = (a, b) => a && b && a.toLowerCase() === b.toLowerCase();
 
 export async function importPost({ id, date, text, links, title }, { photos = [], show = true } = {}) {
   const items = parsePost({ text, links, date, title });
   if (!items.length) return { saved: [], skipped: 0 };
-  await prepareCatalog();
   const catalog = await readCatalog();
   const urls = [];
   for (const [n, data] of photos.entries()) urls.push(data ? await savePhoto(n ? `tg-${id}-${n + 1}` : `tg-${id}`, data) : '');

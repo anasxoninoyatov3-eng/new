@@ -15,7 +15,12 @@ export function CartProvider({ children }) {
     return next;
   });
   const add = product => setQty(product.id, Math.min((items[product.id] || 0) + 1, stockTotal(product)));
+  // Товары, которых в каталоге больше нет, убираются из корзины.
+  const keep = ids => setItems(old => {
+    const next = Object.fromEntries(Object.entries(old).filter(([id]) => ids.has(id)));
+    return Object.keys(next).length === Object.keys(old).length ? old : next;
+  });
   const count = Object.values(items).reduce((a, b) => a + b, 0);
-  return <Ctx.Provider value={{ items, add, setQty, count, open, setOpen, clear: () => setItems({}) }}>{children}</Ctx.Provider>;
+  return <Ctx.Provider value={{ items, add, setQty, keep, count, open, setOpen, clear: () => setItems({}) }}>{children}</Ctx.Provider>;
 }
 export const useCart = () => useContext(Ctx);

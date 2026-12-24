@@ -1,4 +1,4 @@
-import { prepareCatalog, readCatalog, saveProduct } from '../server/catalog.js';
+import { readCatalog, saveProduct } from '../server/catalog.js';
 import { requireAdmin, route, session } from '../server/http.js';
 import { HttpError, db } from '../server/store.js';
 import { STATUSES, branchHas, buildOrder, stockChange } from '../src/orders.js';
@@ -72,8 +72,7 @@ export default route({
     const saved = await db('HGET', 'orders', String(id));
     if (!saved) throw new HttpError(404, 'missing');
     const order = JSON.parse(saved);
-    await prepareCatalog();
-    const { taken, changed } = stockChange(order, status, (await readCatalog()).map(normalize));
+      const { taken, changed } = stockChange(order, status, (await readCatalog()).map(normalize));
     for (const product of changed) await saveProduct(product);
     await db('HSET', 'orders', order.id, JSON.stringify({ ...order, status, taken }));
     return {};

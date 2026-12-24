@@ -1,16 +1,13 @@
-import { SEED } from '../src/seed.js';
 import { createHash } from 'node:crypto';
 import { db, hasStore } from './store.js';
 
-/* Пока панель ничего не меняла, каталог — это стартовые товары из кода. */
+/* Старые придуманные товары из стартового набора: их больше не показываем.
+   Если такой товар пришёл из канала (есть tgMessageId), он настоящий. */
+const PLACEHOLDERS = new Set(['p-25050', 'p-30420', 'p-94213', 'p-KN0738', 'sale-mclaren', 'sale-monster-truck', 'sale-piano', 'sale-tank300', 'sale-track', 'sale-v22']);
+
 export async function readCatalog() {
-  if (!hasStore() || !(await db('GET', 'catalog:ready'))) return SEED;
-  return (await db('HVALS', 'products')).map(JSON.parse);
-}
-export async function prepareCatalog() {
-  if (await db('GET', 'catalog:ready')) return;
-  for (const p of SEED) await db('HSET', 'products', p.id, JSON.stringify(p));
-  await db('SET', 'catalog:ready', '1');
+  if (!hasStore()) return [];
+  return (await db('HVALS', 'products')).map(JSON.parse).filter(p => p.tgMessageId || !PLACEHOLDERS.has(p.id));
 }
 /* Фото лежат отдельно от товаров, иначе список каталога станет слишком тяжёлым. */
 export async function savePhoto(id, data) {

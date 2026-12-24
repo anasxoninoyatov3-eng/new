@@ -7,6 +7,7 @@ import { QuizModal } from './components/Quiz.jsx';
 import CartDrawer from './components/shop/CartDrawer.jsx';
 import QuickOrder from './components/shop/QuickOrder.jsx';
 import { useProducts } from './db.js';
+import { useCart } from './state/cart.jsx';
 
 /* Переход по ссылке «/#раздел» прокручивает к разделу, обычный переход — наверх. */
 function useScrollToHash() {
@@ -27,6 +28,8 @@ export default function Site() {
   const [quiz, setQuiz] = useState(false);
   const [quick, setQuick] = useState(null);
   useScrollToHash();
+  const { keep } = useCart();
+  useEffect(() => { if (!loading && !error) keep(new Set(products.map(p => p.id))); }, [products, loading, error]);
   if (error) console.error(error);
   const openQuick = product => { setQuiz(false); setQuick(product); };
 

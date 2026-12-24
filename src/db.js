@@ -1,7 +1,6 @@
 /* Товары и заказы лежат на сервере, общие для всех покупателей и панели. */
 import { useEffect, useMemo, useState } from 'react';
 import { api } from './api.js';
-import { SEED } from './seed.js';
 import { PHONE, normalize } from './products.js';
 
 const EVENT = 'kinderin-db';
@@ -28,7 +27,7 @@ function useRemote(path, field, initial, every = 0) {
 const NONE = [];
 
 export function useProducts() {
-  const { list, loading, error } = useRemote('products', 'products', SEED);
+  const { list, loading, error } = useRemote('products', 'products', NONE);
   const products = useMemo(() => list.map(normalize).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)), [list]);
   return { products, loading, error };
 }
