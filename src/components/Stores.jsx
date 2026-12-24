@@ -23,7 +23,7 @@ export default function Stores() {
       <div className="mt-6 flex flex-wrap gap-3">
         <Out className="btn-primary px-6 py-3.5" href={BOT}><Icon name="send" />{t('Открыть Telegram-бот', 'Telegram-botni ochish')}</Out>
         <a className="btn-plain px-6 py-3.5" href={`tel:${PHONE}`}><Icon name="phone" />+998 99 890 65 65</a>
-        <Out className="btn-plain px-6 py-3.5" href="https://www.instagram.com/magazin_kinderin/"><Icon name="insta" />@magazin_kinderin</Out>
+        <Out className="btn-plain px-6 py-3.5" href="https://www.instagram.com/kinderinuz/"><Icon name="insta" />@kinderinuz</Out>
       </div>
     </section>
   );
