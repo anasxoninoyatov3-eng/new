@@ -3,48 +3,18 @@ import QRCode from 'qrcode';
 import { Modal } from '../ui.jsx';
 import Social from './Social.jsx';
 import { useLang } from '../../i18n.jsx';
-import { formatPhone, useCustomer, validPhone } from '../../state/customer.jsx';
+import { useCustomer } from '../../state/customer.jsx';
 import { useMyOrders } from '../../db.js';
 import { money } from '../../products.js';
 import { RULES, STATUSES, balanceOf, itemTitle } from '../../orders.js';
 
 function Login() {
   const { t } = useLang();
-  const { login } = useCustomer();
-  const [name, setName] = useState('');
-  const [phone, setPhone] = useState('');
-  const [sent, setSent] = useState('');
-  const [code, setCode] = useState('');
-  const [error, setError] = useState('');
-  const submit = e => {
-    e.preventDefault();
-    setError('');
-    if (!sent) {
-      if (!validPhone(phone)) return setError(t('Введите номер полностью: +998 XX XXX XX XX', 'Raqamni to‘liq kiriting: +998 XX XXX XX XX'));
-      return setSent(String(Math.floor(1000 + Math.random() * 9000)));
-    }
-    if (code !== sent) return setError(t('Неверный код.', 'Kod noto‘g‘ri.'));
-    login({ id: phone, phone, name: name.trim() });
-  };
   return (
-    <form onSubmit={submit} noValidate className="space-y-3 max-w-sm mx-auto [&_.btn-primary]:min-h-14">
-      {!sent && <Social />}
-      {!sent ? (
-        <>
-          <input className="field" value={name} onChange={e => setName(e.target.value)} placeholder={t('Ваше имя', 'Ismingiz')} />
-          <input className="field" type="tel" value={phone} onChange={e => setPhone(formatPhone(e.target.value))} placeholder="+998 __ ___ __ __" />
-          <button className="btn-primary w-full py-3">{t('Получить код', 'Kod olish')}</button>
-        </>
-      ) : (
-        <>
-          <p className="rounded-2xl bg-leaf-tint p-3 text-sm font-bold text-center">{t('Демо: SMS не отправляется. Ваш код', 'Demo: SMS yuborilmaydi. Kodingiz')} <span className="text-lg">{sent}</span></p>
-          <input className="field text-center text-2xl tracking-[.4em]" inputMode="numeric" maxLength={4} value={code} onChange={e => setCode(e.target.value.replace(/\D/g, ''))} placeholder="••••" autoFocus />
-          <button className="btn-primary w-full py-3">{t('Войти', 'Kirish')}</button>
-          <button type="button" className="w-full text-sm font-bold underline" onClick={() => { setSent(''); setCode(''); setError(''); }}>{t('Изменить номер', 'Raqamni o‘zgartirish')}</button>
-        </>
-      )}
-      {error && <p className="font-bold text-mandarin-deep text-sm text-center" role="alert">{error}</p>}
-    </form>
+    <div className="max-w-sm mx-auto space-y-3">
+      <p className="text-center text-sm text-soft">{t('Войдите, чтобы получить карту покупателя.', 'Xaridor kartasini olish uchun kiring.')}</p>
+      <Social />
+    </div>
   );
 }
 
@@ -59,7 +29,7 @@ function Cabinet({ products }) {
       <div className="rounded-3xl bg-mandarin text-white p-5 flex flex-col sm:flex-row items-center gap-5">
         {qr && <img src={qr} alt={`QR ${customer.card}`} className="w-44 h-44 rounded-2xl bg-white p-2" />}
         <div className="text-center sm:text-left">
-          <p className="font-bold">{customer.name || customer.phone}{customer.demo && ' (демо)'}</p>
+          <p className="font-bold">{customer.name || customer.phone}</p>
           {customer.username && <p className="text-sm">{customer.username}</p>}
           <p className="font-display font-extrabold text-xl">{customer.card}</p>
           <p className="mt-3 text-sm">{t('Бонусы', 'Bonuslar')}</p>

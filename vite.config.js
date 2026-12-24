@@ -1,9 +1,9 @@
-import { defineConfig, loadEnv } from 'vite';
+import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { identify } from './api/auth.js';
 
 /* /api/auth на локальном сервере — тот же код, что и на хостинге. */
-function localAuth(env) {
+function localAuth() {
   const middleware = (req, res, next) => {
     if (req.method !== 'POST') return next();
     let body = '';
@@ -12,7 +12,7 @@ function localAuth(env) {
       res.setHeader('Content-Type', 'application/json');
       try {
         const { provider, token } = JSON.parse(body);
-        res.end(JSON.stringify(await identify(provider, token, env)));
+        res.end(JSON.stringify(await identify(provider, token)));
       } catch (e) {
         console.warn('auth rejected:', e.message);
         res.statusCode = 401;
@@ -27,4 +27,4 @@ function localAuth(env) {
   };
 }
 
-export default defineConfig(({ mode }) => ({ plugins: [react(), localAuth(loadEnv(mode, process.cwd(), ''))] }));
+export default defineConfig({ plugins: [react(), localAuth()] });

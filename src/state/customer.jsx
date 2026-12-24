@@ -17,10 +17,16 @@ function cardOf(phone) {
 }
 
 export function CustomerProvider({ children }) {
-  const [customer, setCustomer] = useState(() => { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } });
-  // id — то, по чему выдаётся карта: телефон, 'google:…' или 'tg:…'.
-  const login = ({ id, name = '', phone = '', username = '', demo = false }) => {
-    const next = { name, phone, username, demo, card: cardOf(id || phone) };
+  const [customer, setCustomer] = useState(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(KEY));
+      // Карты без подтверждённого входа (старый демо-вход и вход по номеру) не действуют.
+      return saved?.verified ? saved : null;
+    } catch { return null; }
+  });
+  // id — то, по чему выдаётся карта: 'google:…' или 'tg:…'.
+  const login = ({ id, name = '', phone = '', username = '' }) => {
+    const next = { name, phone, username, verified: true, card: cardOf(id) };
     localStorage.setItem(KEY, JSON.stringify(next));
     setCustomer(next);
   };

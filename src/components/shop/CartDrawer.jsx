@@ -112,7 +112,6 @@ export default function CartDrawer({ products }) {
             <input className="field" type="tel" value={phone} onChange={e => setForm(f => ({ ...f, phone: formatPhone(e.target.value) }))} placeholder="+998 __ ___ __ __" />
             <input className="field uppercase" value={code} onChange={e => setCode(e.target.value)} placeholder={t('Промокод', 'Promokod')} />
             {promo && <p className={`text-xs font-bold ${discountFor(promo, sums.subtotal) ? 'text-leaf-deep' : 'text-mandarin-deep'}`}>{discountFor(promo, sums.subtotal) ? t('Промокод применён', 'Promokod qo‘llandi') : PROMOS[promo]?.from ? t(`Действует от ${money(PROMOS[promo].from)}`, `${money(PROMOS[promo].from, 'uz')}dan boshlab`) : t('Такого промокода нет', 'Bunday promokod yo‘q')}</p>}
-            <p className="text-xs text-soft">{t('Демо-промокоды', 'Demo promokodlar')}: KINDER10, PODAROK</p>
             {customer
               ? <label className="flex items-center gap-2 text-sm font-bold"><input type="checkbox" className="w-5 h-5 accent-[#009E3C]" checked={useBonus} onChange={e => setUseBonus(e.target.checked)} />{t('Списать бонусы', 'Bonuslarni ishlatish')} ({money(balance, lang)}, {t('до 30% чека', 'chekning 30% gacha')})</label>
               : <p className="text-xs text-soft">{t('Войдите по номеру телефона, чтобы копить и тратить бонусы.', 'Bonus yig‘ish uchun telefon raqami bilan kiring.')}</p>}
