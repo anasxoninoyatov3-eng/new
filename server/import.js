@@ -26,7 +26,7 @@ export async function importPost({ id, date, text, links, title }, { photos = []
     const stock = Object.fromEntries(['a', 'p', 'c'].map(k => [k, branches.length
       ? (branches.includes(k) ? old?.stock?.[k] || 1 : 0)
       : old?.stock?.[k] || 0]));
-    const { soldOut, branches: _, name, benefit, ageFrom, ageTo, sku, botId, ...prices } = item;
+    const { soldOut, branches: _, name, benefit, benefitUz, ageFrom, ageTo, sku, botId, ...prices } = item;
     const product = {
       art: '', photo: '', interests: [], gender: 'any', featured: false,
       ...old,
@@ -35,6 +35,7 @@ export async function importPost({ id, date, text, links, title }, { photos = []
       id: old?.id || ownId,
       name: old?.name || name,
       benefit: old?.benefit || benefit,
+      benefitUz: old?.benefitUz || benefitUz,
       sku: old?.sku || sku || botId || `TG${id}${items.length > 1 ? `-${index + 1}` : ''}`,
       botId: old?.botId || botId,
       ageFrom: ageFrom ?? old?.ageFrom ?? null,

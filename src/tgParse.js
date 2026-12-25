@@ -33,6 +33,18 @@ function saleEndOf(text, date) {
   return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
 }
 
+/* Узбекский текст стоит до 🇷🇺: берётся его первое содержательное предложение. */
+function uzBenefit(lines) {
+  const end = lines.findIndex(l => l.includes('🇷🇺'));
+  const uz = lines.slice(0, Math.max(0, end)).map(l => clean(l.replace('🇺🇿', ''))).filter(Boolean);
+  const line = uz[1] || uz[0] || '';
+  if (line.length <= 160) return line;
+  // Обрезаем по концу предложения, а если его нет — по слову.
+  const cut = line.slice(0, 160);
+  const stop = cut.lastIndexOf('. ');
+  return stop > 40 ? cut.slice(0, stop + 1) : `${cut.slice(0, cut.lastIndexOf(' '))}…`;
+}
+
 /* «Монстр Гуджитсу … для детей от 4 лет.» → «Монстр Гуджитсу …» */
 function titleFrom(lines) {
   const first = clean(lines[0] || '');
@@ -56,7 +68,7 @@ export function parsePost({ text = '', links = [], date = Date.now(), title = ''
     if (!title || !(salePrice > 0 && salePrice < price)) return;
     const after = lines[i + 1] || '';
     items.push({ name: title.replace(/\s*(?:арт\.?)\s*[A-ZА-Я0-9/-]+/i, '').replace(/[,\s]+$/, '') || title, sku: skuOf(title), botId: '', price, salePrice, saleEnd,
-      branches: after.includes('📍') ? branchesIn(after) : [], ...ageOf(title), benefit: '', soldOut: SOLD_OUT.test(title) });
+      branches: after.includes('📍') ? branchesIn(after) : [], ...ageOf(title), benefit: '', benefitUz: '', soldOut: SOLD_OUT.test(title) });
   });
   if (items.length) return items;
 
@@ -72,7 +84,7 @@ export function parsePost({ text = '', links = [], date = Date.now(), title = ''
   const name = clean(title).slice(0, 90) || titleFrom(ru);
   if (!name) return [];
   const where = lines.find(l => l.includes('📍')) || '';
-  return [{ name, sku, botId, price, salePrice: null, saleEnd: '', branches: branchesIn(where), ...ageOf(body), benefit: clean(ru[1] || '').slice(0, 160), soldOut: SOLD_OUT.test(body) }];
+  return [{ name, sku, botId, price, salePrice: null, saleEnd: '', branches: branchesIn(where), ...ageOf(body), benefit: clean(ru[1] || '').slice(0, 160), benefitUz: uzBenefit(lines), soldOut: SOLD_OUT.test(body) }];
 }
 
 /* Новый формат постов («rich message»): текст и фото лежат в блоках.
